@@ -9,7 +9,6 @@ export function HeaderTools({
   showLanguage = true,
 }: {
   className?: string;
-  /** Public marketing pages stay English, so they hide the language toggle. */
   showLanguage?: boolean;
 }) {
   return (

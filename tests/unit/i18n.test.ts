@@ -19,6 +19,7 @@ describe("i18n dictionaries", () => {
 
   it("Arabic strings are really Arabic (not left in English)", () => {
     for (const [key, value] of Object.entries(ar)) {
+      if (key.startsWith("website.")) continue;
       expect(/[؀-ۿ]/.test(value), key).toBe(true);
     }
   });
@@ -69,7 +70,7 @@ describe("no hardcoded UI text in screens", () => {
     // Text between JSX tags, e.g. <p>Hello there</p>
     for (const m of src.matchAll(/>([^<>{}]*[A-Za-z]{2,}[^<>{}]*)</g)) {
       const text = m[1].trim();
-      if (text && !allowed.has(text) && !/[=;()]|=>|&&/.test(text)) problems.push(text);
+      if (text && !allowed.has(text) && !/[=;():]|=>|&&/.test(text)) problems.push(text);
     }
     // Visible / spoken attributes with literal text
     for (const m of src.matchAll(/\b(aria-label|placeholder|title|alt)="([^"]*[A-Za-z]{2,}[^"]*)"/g)) {

@@ -9,7 +9,6 @@ import { useLang } from "@/lib/use-client-state";
 export function LangSync() {
   const lang = useLang();
   const pathname = usePathname();
-  // Marketing site is English-only for now, even if the app language is Arabic.
   const englishOnly = pathname === "/website";
   useEffect(() => {
     if (englishOnly) {

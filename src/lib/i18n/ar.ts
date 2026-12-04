@@ -103,7 +103,6 @@ export const ar: Record<MessageKey, string> = {
   "parent.ageModeExplorer": "مستكشف",
   "parent.ageModeTeen": "يافع",
   "parent.readingLevel": "مستوى القراءة",
-  "parent.readingLevelHelp": "كم نصًا نعرض ومدى صعوبة القراءة. منفصل عن وضع العمر — يمكن لطفل في التاسعة أن يحتاج مساعدة.",
   "parent.readingNotYet": "لا يقرأ بعد",
   "parent.readingWithHelp": "قراءة بمساعدة",
   "parent.readingAlone": "يقرأ وحده",
@@ -212,7 +211,6 @@ export const ar: Record<MessageKey, string> = {
   "parent.avatarChef": "بومة الطاهي",
   "parent.avatarMusician": "بومة الموسيقي",
 
-  // Public /website is English-only for now.
   "website.title": "Wondrix",
   "website.tagline": "A learning partner for your child",
   "website.body": "Gentle school practice, curious questions answered safely, and a clear view for parents, without scary scores.",
@@ -390,7 +388,7 @@ export const ar: Record<MessageKey, string> = {
   "school.dailyRadar": "رادار الفجوات لليوم جاهز: خمسة أسئلة سريعة.",
   "school.dailyRadarGo": "ابدأ",
   "school.dailyRadarLater": "لاحقًا",
-  "reading.intro": "اضغط تشغيل — التظليل يتبع الصوت. بالعربية نُبرز الكلمة كاملة.",
+  "reading.intro": "اضغط تشغيل. التظليل يتبع الصوت. بالعربية نُبرز الكلمة كاملة.",
   "reading.play": "تشغيل",
   "reading.pause": "إيقاف",
   "reading.continue": "متابعة",

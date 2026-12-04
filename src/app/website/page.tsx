@@ -5,7 +5,6 @@ import Link from "next/link";
 import { HeaderTools } from "@/components/HeaderTools";
 import { t, type MessageKey } from "@/lib/i18n";
 
-/** Public site stays English until the Arabic marketing copy is ready. */
 function tr(key: MessageKey) {
   return t(key, undefined, "en");
 }
