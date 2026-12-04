@@ -5,7 +5,18 @@
 import type { Lang } from "./i18n";
 import type { AgeBand } from "./types";
 
-export type TopicId = "physics" | "robots" | "sky" | "life" | "chemistry";
+export type TopicId =
+  | "physics"
+  | "robots"
+  | "sky"
+  | "life"
+  | "chemistry"
+  | "earth"
+  | "body"
+  | "ocean"
+  | "dinosaurs"
+  | "inventions"
+  | "code";
 
 type SeedList = Record<Lang, string[]>;
 
@@ -227,6 +238,270 @@ const SEEDS: Record<TopicId, Record<AgeBand, SeedList>> = {
         "لماذا توصل بعض المواد الكهرباء وبعضها لا؟",
         "ما الفرق بين التفاعل الكيميائي والتغيّر الفيزيائي؟",
         "كيف تُعاد ترتيب الذرات عندما يحترق شيء؟",
+      ],
+    },
+  },
+  earth: {
+    young: {
+      en: [
+        "Why do we have day and night?",
+        "What is under the ground?",
+        "Why does the wind blow?",
+        "Where does a river go?",
+      ],
+      ar: [
+        "لماذا يوجد نهار وليل؟",
+        "ماذا يوجد تحت الأرض؟",
+        "لماذا تهب الرياح؟",
+        "إلى أين يذهب النهر؟",
+      ],
+    },
+    middle: {
+      en: [
+        "Why do seasons change?",
+        "How are mountains made?",
+        "What makes a volcano erupt?",
+        "Why is the Earth round?",
+      ],
+      ar: [
+        "لماذا تتغيّر الفصول؟",
+        "كيف تتكوّن الجبال؟",
+        "ما الذي يجعل البركان يثور؟",
+        "لماذا الأرض كروية؟",
+      ],
+    },
+    teen: {
+      en: [
+        "How do plate tectonics shape continents?",
+        "What causes climate zones around Earth?",
+        "How does the carbon cycle work?",
+        "Why do earthquakes happen along fault lines?",
+      ],
+      ar: [
+        "كيف تشكّل صفائح الأرض القارات؟",
+        "ما الذي يسبّب المناطق المناخية حول الأرض؟",
+        "كيف تعمل دورة الكربون؟",
+        "لماذا تحدث الزلازل على خطوط الصدع؟",
+      ],
+    },
+  },
+  body: {
+    young: {
+      en: [
+        "Why does my heart beat?",
+        "How do my bones grow?",
+        "Why do I need to sleep?",
+        "What does blood do?",
+      ],
+      ar: [
+        "لماذا ينبض قلبي؟",
+        "كيف تنمو عظامي؟",
+        "لماذا أحتاج إلى النوم؟",
+        "ماذا يفعل الدم؟",
+      ],
+    },
+    middle: {
+      en: [
+        "How do lungs get oxygen into blood?",
+        "Why do muscles get tired?",
+        "How does my brain send messages?",
+        "Why do we get goosebumps?",
+      ],
+      ar: [
+        "كيف تدخل الرئتان الأكسجين إلى الدم؟",
+        "لماذا تتعب العضلات؟",
+        "كيف يرسل دماغي الرسائل؟",
+        "لماذا يظهر قشعريرة على الجلد؟",
+      ],
+    },
+    teen: {
+      en: [
+        "How does the immune system recognize germs?",
+        "What is the difference between genes and DNA?",
+        "How do hormones change the body in puberty?",
+        "How does the nervous system react so fast?",
+      ],
+      ar: [
+        "كيف يتعرّف جهاز المناعة على الجراثيم؟",
+        "ما الفرق بين الجينات والحمض النووي؟",
+        "كيف تغيّر الهرمونات الجسم في البلوغ؟",
+        "كيف يتفاعل الجهاز العصبي بهذه السرعة؟",
+      ],
+    },
+  },
+  ocean: {
+    young: {
+      en: [
+        "Why is the sea salty?",
+        "How do fish breathe underwater?",
+        "What makes waves?",
+        "Why is the ocean blue?",
+      ],
+      ar: [
+        "لماذا البحر مالح؟",
+        "كيف تتنفّس الأسماك تحت الماء؟",
+        "ما الذي يصنع الأمواج؟",
+        "لماذا المحيط أزرق؟",
+      ],
+    },
+    middle: {
+      en: [
+        "How do tides rise and fall?",
+        "Why do coral reefs matter?",
+        "How deep is the ocean?",
+        "How do whales know where to swim?",
+      ],
+      ar: [
+        "كيف ترتفع وتنخفض المد والجزر؟",
+        "لماذا تهمّ الشعاب المرجانية؟",
+        "ما مدى عمق المحيط؟",
+        "كيف تعرف الحيتان إلى أين تسبح؟",
+      ],
+    },
+    teen: {
+      en: [
+        "How do ocean currents move heat around the planet?",
+        "What causes ocean acidification?",
+        "How do deep-sea creatures live without sunlight?",
+        "How does plastic pollution travel across oceans?",
+      ],
+      ar: [
+        "كيف تنقل تيارات المحيط الحرارة حول الكوكب؟",
+        "ما الذي يسبّب تحمّض المحيطات؟",
+        "كيف تعيش كائنات الأعماق بلا ضوء شمس؟",
+        "كيف ينتقل تلوّث البلاستيك عبر المحيطات؟",
+      ],
+    },
+  },
+  dinosaurs: {
+    young: {
+      en: [
+        "Were dinosaurs real?",
+        "Why did dinosaurs get so big?",
+        "What did T. rex eat?",
+        "How do we know about dinosaurs?",
+      ],
+      ar: [
+        "هل كانت الديناصورات حقيقية؟",
+        "لماذا كبرت الديناصورات كثيرًا؟",
+        "ماذا كان يأكل تي ركس؟",
+        "كيف نعرف عن الديناصورات؟",
+      ],
+    },
+    middle: {
+      en: [
+        "How do fossils form?",
+        "Why did the dinosaurs go extinct?",
+        "Could birds be related to dinosaurs?",
+        "How long ago did dinosaurs live?",
+      ],
+      ar: [
+        "كيف تتكوّن الأحافير؟",
+        "لماذا انقرضت الديناصورات؟",
+        "هل يمكن أن تكون الطيور من أقارب الديناصورات؟",
+        "منذ متى عاشت الديناصورات؟",
+      ],
+    },
+    teen: {
+      en: [
+        "What does the asteroid extinction evidence show?",
+        "How do paleontologists date fossils?",
+        "How did feathers evolve in dinosaurs?",
+        "What can dinosaur teeth tell us about diet?",
+      ],
+      ar: [
+        "ماذا يُظهر دليل انقراض الكويكب؟",
+        "كيف يؤرّخ علماء الحفريات الأحافير؟",
+        "كيف تطوّرت الريش لدى الديناصورات؟",
+        "ماذا تخبرنا أسنان الديناصورات عن الغذاء؟",
+      ],
+    },
+  },
+  inventions: {
+    young: {
+      en: [
+        "How was the wheel invented?",
+        "Who made the first airplane?",
+        "How does a light bulb work?",
+        "What invention helps us talk far away?",
+      ],
+      ar: [
+        "كيف اختُرعت العجلة؟",
+        "من صنع أول طائرة؟",
+        "كيف تعمل المصباح؟",
+        "أي اختراع يساعدنا على الكلام عن بُعد؟",
+      ],
+    },
+    middle: {
+      en: [
+        "How did people invent writing?",
+        "How does a fridge keep food cold?",
+        "What problem did the compass solve?",
+        "How do inventors test new ideas?",
+      ],
+      ar: [
+        "كيف اخترع الناس الكتابة؟",
+        "كيف يحفظ الثلاجة الطعام باردًا؟",
+        "أي مشكلة حلّها البوصلة؟",
+        "كيف يختبر المخترعون الأفكار الجديدة؟",
+      ],
+    },
+    teen: {
+      en: [
+        "How does design thinking turn a problem into a product?",
+        "Why do patents matter for inventors?",
+        "How did the internet grow from a research network?",
+        "What makes a prototype useful before building the real thing?",
+      ],
+      ar: [
+        "كيف يحوّل التفكير التصميمي المشكلة إلى منتج؟",
+        "لماذا تهمّ براءات الاختراع للمخترعين؟",
+        "كيف نما الإنترنت من شبكة بحث؟",
+        "ما الذي يجعل النموذج الأولي مفيدًا قبل البناء الحقيقي؟",
+      ],
+    },
+  },
+  code: {
+    young: {
+      en: [
+        "How does a computer follow steps?",
+        "What is a bug in a game?",
+        "How does an app know where I tap?",
+        "Can code be like a recipe?",
+      ],
+      ar: [
+        "كيف يتبع الحاسوب الخطوات؟",
+        "ما هو الخطأ في لعبة؟",
+        "كيف يعرف التطبيق أين ألمس؟",
+        "هل يمكن أن يكون الكود مثل وصفة؟",
+      ],
+    },
+    middle: {
+      en: [
+        "What is an algorithm in everyday life?",
+        "How do games decide who wins?",
+        "Why do programmers write comments?",
+        "How does Wi‑Fi send invisible messages?",
+      ],
+      ar: [
+        "ما هي الخوارزمية في الحياة اليومية؟",
+        "كيف تقرّر الألعاب من يفوز؟",
+        "لماذا يكتب المبرمجون تعليقات؟",
+        "كيف يرسل الواي فاي رسائل غير مرئية؟",
+      ],
+    },
+    teen: {
+      en: [
+        "How does encryption keep messages private?",
+        "What is the difference between AI and regular code?",
+        "How do recommendation algorithms choose what you see?",
+        "Why does open-source software matter?",
+      ],
+      ar: [
+        "كيف يحافظ التشفير على خصوصية الرسائل؟",
+        "ما الفرق بين الذكاء الاصطناعي والكود العادي؟",
+        "كيف تختار خوارزميات التوصية ما تراه؟",
+        "لماذا يهمّ البرمجيات مفتوحة المصدر؟",
       ],
     },
   },

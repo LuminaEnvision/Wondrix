@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Mascot } from "@/components/Mascot";
 import { PictureChoiceButton } from "@/components/PictureChoiceButton";
+import { SpokenText } from "@/components/SpokenText";
 import { isLittle, littleTapFeedback } from "@/lib/age-mode";
 import { saveMastery, loadMastery } from "@/lib/demo-store";
 import { radarForGrade, seededRandom, shuffleChoices } from "@/lib/radar";
@@ -156,10 +157,30 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
 
           {finished ? (
             <div className="flex flex-col items-center gap-4 text-center">
-              <p className="sr-only">{tr("radar.treasureDone")}</p>
-              <span className="text-5xl" aria-hidden>
-                ★
-              </span>
+              <button
+                type="button"
+                className="wx-tap flex flex-col items-center gap-2"
+                aria-label={tr("radar.treasureDone")}
+                onClick={() => {
+                  littleTapFeedback();
+                  void unlockAudio().then(() =>
+                    speak(tr("radar.treasureDone"), { id: "treasure-done", lang }),
+                  );
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/art/treasure-chest.svg"
+                  alt=""
+                  className="h-36 w-40 drop-shadow-[var(--shadow-card)]"
+                />
+                <p className="font-display text-2xl font-bold text-[var(--world-ink)]">
+                  {tr("radar.treasureDone")}
+                </p>
+                <p className="text-sm font-semibold text-[var(--world-ink-soft)]">
+                  {tr("radar.treasurePrize")}
+                </p>
+              </button>
               <Link
                 href="/school"
                 onClick={() => littleTapFeedback()}
@@ -172,7 +193,13 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
             <Mascot size="md" busy listening={false} />
           ) : (
             <>
-              <p className="sr-only">{item.prompt}</p>
+              <div className="rounded-[1.5rem] border-2 border-stroke bg-[var(--world-surface)] px-4 py-3 shadow-[var(--shadow-card)]">
+                <SpokenText
+                  id={`treasure-${item.id}`}
+                  text={item.prompt}
+                  className="text-xl font-bold leading-snug text-[var(--world-ink)]"
+                />
+              </div>
               <div className="grid grid-cols-1 gap-3">
                 {item.choices.map((choice, i) => (
                   <PictureChoiceButton

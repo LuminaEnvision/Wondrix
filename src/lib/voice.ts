@@ -98,7 +98,17 @@ function watchAudioProgress(el: HTMLAudioElement, token: number) {
 export type SpeechState =
   | { state: "idle" }
   | { state: "preparing"; id?: string }
-  | { state: "speaking"; id?: string; engine: Engine }
+  | {
+      state: "speaking";
+      id?: string;
+      engine: Engine;
+      /** 0..1 audio progress when the engine reports it (karaoke). */
+      progress: number;
+      /** Character index when Web Speech fires boundaries; otherwise null. */
+      charIndex: number | null;
+      /** When audio actually started (for timed karaoke fallback). */
+      startedAt: number;
+    }
   | { state: "unavailable"; id?: string };
 
 /** Max wait for Kokoro's first sentence before the browser voice takes over. */
@@ -248,10 +258,22 @@ export function speak(text: string, opts?: SpeakOpts) {
   const token = playToken;
   const id = opts?.id;
   pendingOnEnd = opts?.onEnd ? { token, fn: opts.onEnd } : null;
-  pendingProgress =
-    opts?.onProgress || opts?.onBoundary
-      ? { token, onProgress: opts.onProgress, onBoundary: opts.onBoundary }
-      : null;
+  // Always track karaoke progress in SpeechState so SpokenText / Reading can sync.
+  pendingProgress = {
+    token,
+    onProgress: (ratio) => {
+      if (speech.state === "speaking" && speech.id === id) {
+        setSpeech({ ...speech, progress: ratio });
+      }
+      opts?.onProgress?.(ratio);
+    },
+    onBoundary: (charIndex) => {
+      if (speech.state === "speaking" && speech.id === id) {
+        setSpeech({ ...speech, charIndex, progress: speech.progress });
+      }
+      opts?.onBoundary?.(charIndex);
+    },
+  };
   clearProgressWatch();
   setSpeech({ state: "preparing", id });
   const started = Date.now();
@@ -303,7 +325,14 @@ function clearSpeakWatchdog() {
 /** Called by an engine when its audio really starts / ends. */
 function markSpeaking(token: number, engine: Engine, id?: string, textLen = 0) {
   if (token !== playToken) return;
-  setSpeech({ state: "speaking", id, engine });
+  setSpeech({
+    state: "speaking",
+    id,
+    engine,
+    progress: 0,
+    charIndex: null,
+    startedAt: Date.now(),
+  });
   clearSpeakWatchdog();
   // ~350ms/word + buffer; never leave the owl mouth-syncing after audio is gone.
   const ms = Math.min(120_000, Math.max(4_000, Math.ceil(textLen / 5) * 350 + 2_500));
@@ -606,7 +635,7 @@ async function speakAzure(text: string, opts: SpeakOpts, token: number): Promise
     await audioEl.play();
     emit({ engine: "azure", state: "ready" });
     markSpeaking(token, "azure", opts.id, text.length);
-    if (opts.onProgress) watchAudioProgress(audioEl, token);
+    watchAudioProgress(audioEl, token);
     return true;
   } catch (err) {
     console.warn("[voice] /api/tts play blocked (needs a tap on iOS)", err);

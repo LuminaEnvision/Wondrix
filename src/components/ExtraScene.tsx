@@ -589,6 +589,93 @@ function Magnets({ st }: { st: (i: number) => PartState }) {
   );
 }
 
+/** Cross-section of an underground animal home — rooms labeled in place, not a flowchart. */
+function AnimalBurrow({ st }: { st: (i: number) => PartState }) {
+  return (
+    <>
+      {/* sky */}
+      <rect width="320" height="200" fill={SKY} />
+      {/* soil body (cutaway) */}
+      <path d="M0 58 H320 V200 H0 Z" fill={SOIL} />
+      <path d="M0 58 H320 V78 H0 Z" fill={SOIL_DEEP} opacity="0.35" />
+      {/* tunnel void through the soil */}
+      <path
+        d="M118 58
+           C118 78 108 92 96 104
+           C80 122 72 132 78 148
+           C84 168 118 172 148 168
+           C178 164 210 158 228 148
+           C248 136 256 120 248 108
+           C238 94 210 92 198 104
+           C186 116 168 128 148 132
+           C128 136 112 124 108 110
+           C104 96 112 78 118 58 Z"
+        fill="#EDE4D4"
+      />
+      <path
+        d="M118 58 C118 78 108 92 96 104"
+        stroke={SOIL_DEEP}
+        strokeWidth="3"
+        fill="none"
+        opacity="0.4"
+      />
+
+      {/* 1 — grass / soil on top */}
+      <g className={partClass(st(0))}>
+        <path d="M0 58 H320" stroke={GREEN_DEEP} strokeWidth="4" />
+        {[20, 48, 78, 150, 190, 230, 270, 300].map((x, i) => (
+          <path
+            key={x}
+            d={`M${x} 58 q3 -10 6 0 q3 -8 6 0`}
+            fill={i % 2 ? GREEN : GREEN_DEEP}
+          />
+        ))}
+        <Num n={1} x={48} y={28} />
+      </g>
+
+      {/* 2 — tunnel door (opening at the surface) */}
+      <g className={partClass(st(1))}>
+        <ellipse cx="118" cy="58" rx="16" ry="7" fill="#5A4030" />
+        <ellipse cx="118" cy="58" rx="10" ry="4" fill="#2A2018" />
+        <path d="M108 58 Q118 78 112 96" stroke="#C4A574" strokeWidth="6" fill="none" strokeLinecap="round" />
+        <Num n={2} x={142} y={44} />
+      </g>
+
+      {/* 3 — sleeping room (right chamber) */}
+      <g className={partClass(st(2))}>
+        <ellipse cx="232" cy="128" rx="36" ry="28" fill="#F4E6C8" />
+        <ellipse cx="232" cy="128" rx="36" ry="28" fill="none" stroke={SOIL_DEEP} strokeWidth="2" opacity="0.35" />
+        {/* soft nest */}
+        <ellipse cx="232" cy="138" rx="18" ry="8" fill="#E8B86A" />
+        <path d="M220 132 q12 -10 24 0" stroke="#C47A5A" strokeWidth="2" fill="none" />
+        <path
+          d="M248 112 a8 8 0 0 1 0 12 a6 6 0 0 0 0 -12"
+          fill="#F0C36A"
+          className="wxs-pulse"
+        />
+        <Num n={3} x={268} y={108} />
+      </g>
+
+      {/* 4 — food store (lower-left chamber) */}
+      <g className={partClass(st(3))}>
+        <ellipse cx="100" cy="156" rx="32" ry="24" fill="#F4E6C8" />
+        <ellipse cx="100" cy="156" rx="32" ry="24" fill="none" stroke={SOIL_DEEP} strokeWidth="2" opacity="0.35" />
+        <circle cx="88" cy="158" r="7" fill="#D94A3D" />
+        <path d="M88 150 c2 -4 6 -4 6 -2" stroke={GREEN_DEEP} strokeWidth="2" />
+        <circle cx="106" cy="152" r="5" fill="#E8913A" />
+        <circle cx="112" cy="164" r="4" fill="#8B6914" />
+        <Num n={4} x={68} y={148} />
+      </g>
+
+      {/* little animal silhouette in sleeping room (quiet cue) */}
+      <g opacity="0.55" aria-hidden>
+        <ellipse cx="226" cy="134" rx="10" ry="7" fill="#5A6B6E" />
+        <circle cx="234" cy="130" r="5" fill="#5A6B6E" />
+      </g>
+    </>
+  );
+}
+
 const SCENE_ART: Record<SceneId, (p: { st: (i: number) => PartState }) => React.ReactNode> = {
   "water-cycle": WaterCycle,
   "day-night": DayNight,
@@ -597,6 +684,7 @@ const SCENE_ART: Record<SceneId, (p: { st: (i: number) => PartState }) => React.
   "states-of-matter": StatesOfMatter,
   "sky-colours": SkyColours,
   magnets: Magnets,
+  "animal-burrow": AnimalBurrow,
 };
 
 export function ExtraScene({ scene, stateOf }: { scene: SceneId; stateOf: (i: number) => PartState }) {

@@ -168,6 +168,15 @@ const ENTRIES: Entry[] = [
     },
   },
   {
+    en: /burrow|warren|\bden\b|underground (home|house|hole|nest)|animal hole|tunnel door|food store/,
+    ar: /جحر|وكر|نفق.*حيوان|مخبأ/,
+    text: {
+      en: "A burrow is an underground home. There is usually a tunnel door at the surface, rooms for sleeping, and a food store deeper in the soil. Grass sits on top while the animal rests safely below. Want to know how they dig without the roof falling in?",
+      ar: "الجحر بيت تحت الأرض. عادةً يوجد باب نفق عند السطح، وغرف للنوم، ومخزن طعام في الأعماق. العشب فوق الأرض بينما يستريح الحيوان بأمان في الأسفل. هل تريد أن تعرف كيف يحفرون دون أن ينهار السقف؟",
+    },
+    scene: { scene: "animal-burrow", title: { en: "A cosy animal burrow", ar: "جحر حيوان دافئ" } },
+  },
+  {
     en: /magnet|magnetic/,
     ar: /مغناطيس|مغناطيسي|مغناطيسية/,
     text: {

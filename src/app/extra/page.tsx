@@ -26,9 +26,10 @@ import {
   type SavedChat,
   saveExtraTopic,
 } from "@/lib/demo-store";
-import { langInfo, type MessageKey } from "@/lib/i18n";
+import { langInfo } from "@/lib/i18n";
 import { nextExtraVisit, startersForVisit } from "@/lib/starters";
-import { topicSeedFor, type TopicId } from "@/lib/topic-seeds";
+import { interestById, interestsForAgeMode, type Interest } from "@/lib/interests";
+import { topicSeedFor } from "@/lib/topic-seeds";
 import { useHydrated, useLang, useT } from "@/lib/use-client-state";
 import { Mascot } from "@/components/Mascot";
 import { WxGlyph } from "@/components/WxGlyph";
@@ -68,16 +69,6 @@ function localTimeLabel(d = new Date()): string {
   const day = d.toLocaleDateString("en-US", { weekday: "long" });
   return `${day} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
-
-const INTERESTS = [
-  { id: "physics", label: "interest.physics", art: "/art/topics/physics.svg", tone: "physics" },
-  { id: "robots", label: "interest.robots", art: "/art/topics/robots.svg", tone: "robots" },
-  { id: "sky", label: "interest.sky", art: "/art/topics/astronomy.svg", tone: "sky" },
-  { id: "life", label: "interest.life", art: "/art/topics/living.svg", tone: "life" },
-  { id: "chemistry", label: "interest.chemistry", art: "/art/topics/chemistry.svg", tone: "chemistry" },
-] as const satisfies readonly { id: TopicId; label: MessageKey; art: string; tone: string }[];
-
-type Interest = (typeof INTERESTS)[number];
 
 const FOLLOW_EXPLORER = ["Why?", "Show me", "Tell me more"] as const;
 const FOLLOW_TEEN = ["Explain simpler", "Give an example", "Test me"] as const;
@@ -183,10 +174,7 @@ function ExtraInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const topicId = searchParams.get("topic");
-  const topic = useMemo(
-    () => INTERESTS.find((item) => item.id === topicId) ?? null,
-    [topicId],
-  );
+  const topic = useMemo(() => interestById(topicId), [topicId]);
 
   const tr = useT();
   const lang = useLang();
@@ -198,6 +186,7 @@ function ExtraInner() {
   const little = isLittle(ageMode);
   const explorer = isExplorer(ageMode);
   const teen = isTeen(ageMode);
+  const topics = useMemo(() => interestsForAgeMode(ageMode), [ageMode]);
   const chunky = little || explorer;
   const [showTypeBox, setShowTypeBox] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
@@ -936,66 +925,58 @@ function ExtraInner() {
               {little ? null : (
                 <p className="mb-1.5 text-sm font-bold text-[var(--world-ink-soft)]">{tr("extra.topicIdeas")}</p>
               )}
-              {little ? (
-                <div
-                  className="grid grid-cols-2 gap-3"
-                  role="group"
-                  aria-label={tr("extra.topicIdeas")}
-                >
-                  {INTERESTS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
+              <div
+                className={`-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                  little ? "gap-3 px-2" : ""
+                }`}
+                role="group"
+                aria-label={tr("extra.topicIdeas")}
+              >
+                {topics.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      if (little) {
                         littleTapFeedback();
                         const label = tr(item.label);
-                        void unlockAudio().then(() => speak(label, { id: `topic-${item.id}`, lang }));
-                        pickSuggestion(item);
-                      }}
-                      data-topic={item.tone}
-                      className="wx-tap flex min-h-[7.5rem] flex-col overflow-hidden rounded-[1.5rem] border-2 border-stroke bg-[var(--world-surface)] text-center shadow-[var(--shadow-card)]"
-                    >
-                      <div className="relative h-24 w-full bg-[var(--world-bg)]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.art} alt="" className="h-full w-full object-cover" />
-                      </div>
-                      <p className="truncate px-2 py-2 text-sm font-bold text-[var(--world-ink)]">
-                        {tr(item.label)}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div
-                  className="-mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  role="group"
-                  aria-label={tr("extra.topicIdeas")}
-                >
-                  {INTERESTS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => pickSuggestion(item)}
-                      data-topic={item.tone}
-                      className={`shrink-0 snap-start overflow-hidden rounded-[var(--radius-m)] border border-stroke bg-[var(--world-surface)] text-start ${
-                        explorer ? "w-[9.5rem]" : "w-28"
+                        void unlockAudio().then(() =>
+                          speak(label, { id: `topic-${item.id}`, lang }),
+                        );
+                      }
+                      pickSuggestion(item);
+                    }}
+                    data-topic={item.tone}
+                    className={`shrink-0 snap-start overflow-hidden border border-stroke bg-[var(--world-surface)] text-start ${
+                      little
+                        ? "w-[10.5rem] rounded-[1.5rem] border-2 shadow-[var(--shadow-card)]"
+                        : explorer
+                          ? "w-[9.5rem] rounded-[var(--radius-m)]"
+                          : "w-28 rounded-[var(--radius-m)]"
+                    }`}
+                  >
+                    <div
+                      className={`relative w-full bg-[var(--world-bg)] ${
+                        little ? "h-28" : explorer ? "h-24" : "h-14"
                       }`}
                     >
-                      <div className={`relative w-full bg-[var(--world-bg)] ${explorer ? "h-24" : "h-12"}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={item.art} alt="" className="h-full w-full object-cover" />
-                      </div>
-                      <p
-                        className={`truncate font-bold text-[var(--world-ink)] ${
-                          explorer ? "px-3 py-2 text-sm" : "px-2 py-1.5 text-xs"
-                        }`}
-                      >
-                        {tr(item.label)}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.art} alt="" className="h-full w-full object-cover" />
+                    </div>
+                    <p
+                      className={`truncate font-bold text-[var(--world-ink)] ${
+                        little
+                          ? "px-3 py-2.5 text-center text-sm"
+                          : explorer
+                            ? "px-3 py-2 text-sm"
+                            : "px-2 py-1.5 text-xs"
+                      }`}
+                    >
+                      {tr(item.label)}
+                    </p>
+                  </button>
+                ))}
+              </div>
             </div>
             {little ? null : (
               <IdeaChips

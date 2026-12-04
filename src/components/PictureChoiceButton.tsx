@@ -1,14 +1,15 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { choiceEmoji } from "@/lib/choice-art";
+import { ChoiceIcon } from "@/components/ChoiceIcon";
+import { choiceArt } from "@/lib/choice-art";
 import { useLang, useT } from "@/lib/use-client-state";
 import { speak, unlockAudio } from "@/lib/voice";
 
 const TILE_COLORS = ["#1A6B8A", "#0f6b63", "#b85c38", "#e8913a", "#5A6B6E"] as const;
 
 /**
- * Picture-first answer for non-readers: big emoji, optional short label,
+ * Picture-first answer: branded SVG icon, optional short label,
  * and a Listen control that speaks without selecting.
  */
 export function PictureChoiceButton({
@@ -35,7 +36,7 @@ export function PictureChoiceButton({
 }) {
   const tr = useT();
   const lang = useLang();
-  const emoji = choiceEmoji(label, index);
+  const art = choiceArt(label, index);
   const color = TILE_COLORS[index % TILE_COLORS.length]!;
 
   async function play(e: MouseEvent) {
@@ -61,11 +62,15 @@ export function PictureChoiceButton({
         className="wx-tap flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-start disabled:opacity-60"
       >
         <span
-          className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl text-3xl text-white"
+          className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl text-[var(--world-ink)]"
           style={{ background: color }}
           aria-hidden
         >
-          {emoji}
+          <ChoiceIcon
+            name={art.icon}
+            caption={art.caption}
+            className="size-12 text-white"
+          />
         </span>
         {hideLabel ? (
           <span className="sr-only">{label}</span>

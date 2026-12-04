@@ -27,4 +27,4 @@ Wonder error (owl shrug + Retry) is implemented in `extra/page.tsx` for offline 
 |------|--------|----------------|
 | Home → start School work | Door → School → pick among 4 doors / radar banner (~3–5) | School door → glowing path stop (**2**) |
 | Home → ask Wonder | Door → topic or mic (~2–3) | Wonder door → mic or topic (**2**) |
-| Open Parent | Bottom nav Parent → PIN (**2**) | Hold corner 3s → PIN (**1 hold + PIN**) |
+| Open Parent | Bottom nav Parent → PIN (**2**) | Same footer Parent tab → PIN (**2**) |

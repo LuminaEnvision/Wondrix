@@ -31,6 +31,7 @@ Both work with zero code changes. Pick one account that will own the test link (
 | `OPENAI_API_KEY` | an OpenAI key (optional) | Free moderation: faster safety check, better in Arabic |
 | `ZAI_API_KEY` | (leave empty) | Only if you want to go back to Z.ai |
 | `AI_RATE_LIMIT_PER_MIN` | `40` (optional) | AI calls per device per minute |
+| `NEXT_PUBLIC_APP_URL` | your live URL, e.g. `https://your-app.vercel.app` | Used for Open Graph, canonical links, and absolute metadata. Must match the public demo URL |
 
 Keys go only in the hosting settings. Never in the repo or a chat.
 

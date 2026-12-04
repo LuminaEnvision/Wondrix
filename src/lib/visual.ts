@@ -46,7 +46,7 @@ export const VISUAL_PROMPT = [
   '- cycle: something that repeats. {"kind":"cycle","title":string,"items":[{"label":string}]} 3 to 6 items.',
   '- compare: two or three things side by side. {"kind":"compare","title":string,"columns":[{"label":string,"points":[string]}]} 2 to 3 columns, 1 to 3 points each.',
   '- scale: sizes or amounts. {"kind":"scale","title":string,"unit":string,"items":[{"label":string,"value":number}]} 2 to 6 items, real approximate values.',
-  '- web: parts of one thing. {"kind":"web","title":string,"center":string,"items":[{"label":string}]} 3 to 6 items.',
+  '- web: parts of one thing that is NOT a place you can walk through (e.g. robot parts). {"kind":"web","title":string,"center":string,"items":[{"label":string}]} 3 to 6 items. NEVER use web for an animal burrow, den, underground nest or hole — use the animal-burrow scene instead (a soil cutaway with rooms in place).',
   SCENE_PROMPT,
   "Labels max 4 words (scene labels max 7 words), notes and points max 8 words, title max 6 words. Facts must match your answer. No emojis.",
   `Pictures: young children may not read yet, so give EVERY item (and each compare column, and the web center as "centerIcon") an "icon" that shows it, chosen from: ${ICON_NAMES.join(", ")}. Example water cycle: sun, steam, cloud, rain. Pick the closest picture; use the same icon twice only if it is really the same thing.`,
@@ -88,9 +88,32 @@ function obj(value: unknown): Record<string, unknown> {
  * Validate and normalise a model-provided visual. Returns null when the
  * spec is missing or does not meet the minimum shape for its kind.
  */
+/**
+ * Burrows / dens must be a cutaway scene, never a hub-and-spoke block diagram.
+ * Catches agent mistakes like "A cosy animal burrow" as kind=web.
+ */
+export function coercePlaceScenes(v: Visual): Visual {
+  if (v.kind === "scene") return v;
+  const blob = visualText(v).toLowerCase();
+  if (
+    /burrow|warren|\bden\b|tunnel door|food store|sleeping room|underground (home|house|hole|nest)|animal hole|جحر|وكر|نفق/.test(
+      blob,
+    )
+  ) {
+    return {
+      kind: "scene",
+      title: v.title || "A cosy animal burrow",
+      scene: "animal-burrow",
+      items: [],
+    };
+  }
+  return v;
+}
+
 export function parseVisual(raw: unknown): Visual | null {
   const v = obj(raw);
   const title = clean(v.title, 48);
+  let parsed: Visual | null = null;
   switch (v.kind) {
     case "steps": {
       const items = arr(v.items)
@@ -98,14 +121,16 @@ export function parseVisual(raw: unknown): Visual | null {
         .filter((i) => i.label)
         .slice(0, 5)
         .map((i) => withIcon(i.note ? { label: i.label, note: i.note } : { label: i.label }, i.raw));
-      return items.length >= 2 ? { kind: "steps", title, items } : null;
+      parsed = items.length >= 2 ? { kind: "steps", title, items } : null;
+      break;
     }
     case "cycle": {
       const items = arr(v.items)
         .map((i) => withIcon({ label: clean(obj(i).label, MAX_LABEL) }, i))
         .filter((i) => i.label)
         .slice(0, 6);
-      return items.length >= 3 ? { kind: "cycle", title, items } : null;
+      parsed = items.length >= 3 ? { kind: "cycle", title, items } : null;
+      break;
     }
     case "compare": {
       const columns = arr(v.columns)
@@ -119,16 +144,21 @@ export function parseVisual(raw: unknown): Visual | null {
         }, c))
         .filter((c) => c.label && c.points.length)
         .slice(0, 3);
-      return columns.length >= 2 ? { kind: "compare", title, columns } : null;
+      parsed = columns.length >= 2 ? { kind: "compare", title, columns } : null;
+      break;
     }
     case "scale": {
       const items = arr(v.items)
         .map((i) => withIcon({ label: clean(obj(i).label, MAX_LABEL), value: Number(obj(i).value) }, i))
         .filter((i) => i.label && Number.isFinite(i.value) && i.value >= 0)
         .slice(0, 6);
-      if (items.length < 2 || !items.some((i) => i.value > 0)) return null;
+      if (items.length < 2 || !items.some((i) => i.value > 0)) {
+        parsed = null;
+        break;
+      }
       const unit = clean(v.unit, 16);
-      return unit ? { kind: "scale", title, unit, items } : { kind: "scale", title, items };
+      parsed = unit ? { kind: "scale", title, unit, items } : { kind: "scale", title, items };
+      break;
     }
     case "web": {
       const center = clean(v.center, MAX_LABEL);
@@ -136,22 +166,33 @@ export function parseVisual(raw: unknown): Visual | null {
         .map((i) => withIcon({ label: clean(obj(i).label, MAX_LABEL) }, i))
         .filter((i) => i.label)
         .slice(0, 6);
-      if (!center || items.length < 3) return null;
+      if (!center || items.length < 3) {
+        parsed = null;
+        break;
+      }
       const centerIcon = icon(v.centerIcon);
-      return centerIcon ? { kind: "web", title, center, centerIcon, items } : { kind: "web", title, center, items };
+      parsed = centerIcon
+        ? { kind: "web", title, center, centerIcon, items }
+        : { kind: "web", title, center, items };
+      break;
     }
     case "scene": {
       const scene = asSceneId(v.scene);
-      if (!scene) return null;
+      if (!scene) {
+        parsed = null;
+        break;
+      }
       const labels = arr(v.items)
         .map((i) => ({ label: clean(obj(i).label, MAX_NOTE) }))
         .filter((i) => i.label);
       const items = labels.length === SCENES[scene].parts.length ? labels : [];
-      return { kind: "scene", title, scene, items };
+      parsed = { kind: "scene", title, scene, items };
+      break;
     }
     default:
       return null;
   }
+  return parsed ? coercePlaceScenes(parsed) : null;
 }
 
 /** All words in a visual, for the safety check and for screen readers. */

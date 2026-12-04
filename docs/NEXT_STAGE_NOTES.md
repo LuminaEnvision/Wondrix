@@ -57,8 +57,8 @@ Use the short checklist in `docs/DEPLOY.md` (lost taps, waiting, voice, odd answ
 Order that helps families in week two without boiling the ocean:
 
 8. **Several children, one device** — on-device profiles keyed by child id (before Supabase so the data model is right).
-9. **School bank depth** — fewer skills, 15–20 items each; Jorge drafts Arabic bank, native speaker checks. Keep English-on-screen note honest until AR bank is real.
-10. **Picture-first School (Y1–3)** — counting blocks, fraction bars, ruler.
+9. **School bank depth** — fewer skills, 15–20 items each; Jorge drafts Arabic bank, native speaker checks. Keep English-on-screen note honest until AR bank is real. Plan: [`docs/SCHOOL_BANK_EXPANSION.md`](./SCHOOL_BANK_EXPANSION.md).
+10. **Picture-first School (Y1–3)** — counting blocks, fraction bars, ruler. (Same plan §3 Little / Phase C.)
 11. **Shared School plan (Up next + gap map) for all ages; Teen tabs** — see `docs/SCHOOL_DASHBOARD_PLAN.md`. **Not before deploy / first feedback.**
 12. **Arabic voice** — Azure Arabic neural voice trial; pick **one** voice gender for the owl and stick to it.
 

@@ -18,6 +18,7 @@ export const SCENE_IDS = [
   "states-of-matter",
   "sky-colours",
   "magnets",
+  "animal-burrow",
 ] as const;
 export type SceneId = (typeof SCENE_IDS)[number];
 
@@ -91,6 +92,16 @@ export const SCENES: Record<SceneId, SceneDef> = {
       { en: "Every magnet has two poles, N and S", ar: "لكل مغناطيس قطبان: شمالي وجنوبي" },
       { en: "Same poles push apart", ar: "القطبان المتشابهان يتنافران" },
       { en: "Different poles pull together", ar: "القطبان المختلفان يتجاذبان" },
+    ],
+  },
+  "animal-burrow": {
+    about:
+      "animal burrow, den, underground nest or hole — ALWAYS use this cutaway scene (never a block web diagram)",
+    parts: [
+      { en: "Grass and soil on top", ar: "عشب وتربة في الأعلى" },
+      { en: "Tunnel door", ar: "باب النفق" },
+      { en: "Sleeping room", ar: "غرفة النوم" },
+      { en: "Food store", ar: "مخزن الطعام" },
     ],
   },
 };

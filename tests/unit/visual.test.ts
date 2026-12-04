@@ -154,6 +154,27 @@ describe("picture icons", () => {
 });
 
 describe("ready-made scenes", () => {
+  it("upgrades a burrow web diagram to the animal-burrow cutaway scene", () => {
+    const v = parseVisual({
+      kind: "web",
+      title: "A cosy animal burrow",
+      center: "Burrow",
+      centerIcon: "mountain",
+      items: [
+        { label: "Tunnel door", icon: "root" },
+        { label: "Grass on top", icon: "plant" },
+        { label: "Sleeping room", icon: "moon" },
+        { label: "Food store", icon: "apple" },
+      ],
+    });
+    expect(v).toEqual({
+      kind: "scene",
+      title: "A cosy animal burrow",
+      scene: "animal-burrow",
+      items: [],
+    });
+  });
+
   it("accepts a known scene with one label per part; wrong counts fall back to defaults", async () => {
     const ok = parseVisual({
       kind: "scene",
@@ -201,6 +222,7 @@ describe("ready-made scenes", () => {
     expect(scene("why is the sky blue?")).toBe("sky-colours");
     expect(scene("why is the sky blue in the day but black at night?")).toBe("sky-colours");
     expect(scene("how do magnets work?")).toBe("magnets");
+    expect(scene("what is inside an animal burrow?")).toBe("animal-burrow");
   });
 
   it("quality gate: text-only diagrams are not shown, picture diagrams and scenes are", async () => {

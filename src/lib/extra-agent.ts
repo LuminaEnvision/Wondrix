@@ -42,6 +42,12 @@ const TOPIC_LABELS: Record<string, string> = {
   sky: "Astronomy",
   life: "Living things",
   chemistry: "Chemistry",
+  earth: "Earth",
+  body: "Human body",
+  ocean: "Ocean",
+  dinosaurs: "Dinosaurs",
+  inventions: "Inventions",
+  code: "Coding",
 };
 
 const AGE_STYLE: Record<AgeBand, string> = {

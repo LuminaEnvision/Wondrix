@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PictureChoiceButton } from "@/components/PictureChoiceButton";
 import { SpeakButton } from "@/components/SpeakButton";
+import { SpokenText } from "@/components/SpokenText";
 import { isLittle } from "@/lib/age-mode";
 import { gradeName } from "@/lib/curriculum";
 import { loadMastery, loadProfile, recordPracticeSession, setSkillMastery } from "@/lib/demo-store";
@@ -66,6 +67,15 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
   }, [question]);
   const [correctCount, setCorrectCount] = useState(0);
   const sessionDone = !loading && !question && answered > 0;
+
+  useEffect(() => {
+    if (!sessionDone) return;
+    const line = tr("practice.allDone");
+    const t = window.setTimeout(() => {
+      void unlockAudio().then(() => speak(line, { id: "practice-done", lang }));
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [sessionDone, tr, lang]);
 
   const showQuestion = useCallback((r: QuestionResult) => {
     setGradeLabel(r.gradeLabel);
@@ -201,9 +211,22 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
         {loading ? (
           <p className="text-ink-soft">{tr("practice.picking")}</p>
         ) : sessionDone ? (
-          <div className="space-y-3 rounded-3xl border border-stroke bg-card p-6">
-            <p className="font-display text-xl font-semibold text-ink">{tr("practice.allDone")}</p>
-            <p className="text-sm text-ink-soft">{tr("practice.sessionTip")}</p>
+          <div className="space-y-4 rounded-3xl border border-stroke bg-card p-6 text-center">
+            <button
+              type="button"
+              className="wx-tap w-full"
+              onClick={() =>
+                void unlockAudio().then(() =>
+                  speak(tr("practice.allDone"), { id: "practice-done", lang }),
+                )
+              }
+            >
+              <SpokenText
+                id="practice-done"
+                text={tr("practice.allDone")}
+                className="font-display text-xl font-semibold text-ink"
+              />
+            </button>
             <Link
               href="/school"
               className="inline-flex font-bold text-school underline-offset-4 hover:underline"
@@ -216,11 +239,11 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
         ) : (
           <div className="rounded-3xl border border-stroke bg-card p-6">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p
-                className={`text-lg font-semibold text-ink ${hideChoiceText ? "sr-only" : ""}`}
-              >
-                {question.prompt}
-              </p>
+              <SpokenText
+                id={`q-${question.questionId}`}
+                text={question.prompt}
+                className={`flex-1 text-lg font-semibold text-ink ${little ? "text-xl leading-snug" : ""}`}
+              />
               <SpeakButton
                 id={`q-${question.questionId}`}
                 text={question.prompt}

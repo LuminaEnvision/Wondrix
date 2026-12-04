@@ -169,10 +169,9 @@ export function flattenSyllables(sentence: string): string[] {
 
 /**
  * Fallback estimate when the engine gives no progress (rare).
- * Tuned closer to ElevenLabs / neural pace than the old slow guess.
+ * Tuned to ElevenLabs / neural kid pace (~11 chars/sec) so karaoke does not race ahead.
  */
 export function estimateLineMs(sentence: string, rate: number): number {
   const r = Math.max(0.5, rate || 1);
-  // ~14 chars/sec at 1×, plus a short lead-in.
-  return Math.max(1200, Math.ceil(sentence.length / 14) * (1000 / r) + 350);
+  return Math.max(1400, Math.ceil(sentence.length / 11) * (1000 / r) + 450);
 }

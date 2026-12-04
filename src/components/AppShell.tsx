@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { HeaderTools } from "@/components/HeaderTools";
-import { ParentHoldGate } from "@/components/ParentHoldGate";
 import { isLittle } from "@/lib/age-mode";
 import type { WorldId } from "@/lib/types";
 import { useAgeMode } from "@/lib/use-age-mode";
@@ -140,7 +139,6 @@ export function AppShell({
           >
             {children}
           </main>
-          {little && !onParent ? <ParentHoldGate /> : null}
         </div>
         {hideNav ? null : <BottomNav />}
       </div>
