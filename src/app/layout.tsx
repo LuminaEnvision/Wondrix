@@ -21,27 +21,52 @@ const body = localFont({
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://wondrix.app";
 
+const siteTitle = "Wondrix";
+const siteDescription =
+  "A learning partner for your child. Gentle school practice, safe curiosity questions, and a clear view for parents, without scary scores.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Wondrix",
-  description:
-    "Wondrix: your friend on the learning path. Support with school, or follow your interests.",
+  title: {
+    default: siteTitle,
+    template: "%s · Wondrix",
+  },
+  description: siteDescription,
+  applicationName: "Wondrix",
+  keywords: [
+    "Wondrix",
+    "AI tutor",
+    "home learning",
+    "school practice",
+    "parents",
+    "Dubai Create",
+    "Best Societal AI Agent",
+  ],
+  authors: [{ name: "Wondrix" }],
+  creator: "Wondrix",
   appleWebApp: { capable: true, title: "Wondrix", statusBarStyle: "default" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Wondrix",
-    description:
-      "Your friend on the learning path: school practice and curious questions.",
+    title: siteTitle,
+    description: siteDescription,
     url: "/",
     siteName: "Wondrix",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Wondrix" }],
+    locale: "en_US",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Wondrix: School · Wonder · Grow",
+      },
+    ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wondrix",
-    description:
-      "Your friend on the learning path: school practice and curious questions.",
+    title: siteTitle,
+    description: siteDescription,
     images: ["/og.png"],
   },
 };
