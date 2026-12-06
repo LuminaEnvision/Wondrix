@@ -9,7 +9,7 @@ import { PictureChoiceButton } from "@/components/PictureChoiceButton";
 import { SpokenText } from "@/components/SpokenText";
 import { isLittle, littleTapFeedback } from "@/lib/age-mode";
 import { huntSkills, loadExtraTopic, loadMastery, loadProfile, pickFocusSkills, saveMastery } from "@/lib/demo-store";
-import { markSessionFinished, markSessionOpened, usageToken } from "@/lib/usage";
+import { ensureUsageToken, markSessionFinished, markSessionOpened } from "@/lib/usage";
 import { radarForGrade, radarForSkills, seededRandom, shuffleChoices } from "@/lib/radar";
 import { nextMastery } from "@/lib/school-agent";
 import { skillTitle } from "@/lib/skills";
@@ -61,13 +61,12 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
   const [shaky, setShaky] = useState<SkillId[]>([]);
   const [stars, setStars] = useState(0);
   const visit = useRef("");
-  if (!visit.current) visit.current = usageToken("radar");
 
   const item = bank[index];
 
   useEffect(() => {
     if (!item) return;
-    const token = visit.current;
+    const token = ensureUsageToken(visit, "radar");
     const timer = window.setTimeout(() => markSessionOpened(token), 0);
     return () => window.clearTimeout(timer);
   }, [item]);
@@ -121,7 +120,7 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
 
     if (index + 1 >= bank.length) {
       sessionStorage.setItem(`wondrix-radar-day:${todayKey()}`, "1");
-      markSessionFinished(visit.current);
+      markSessionFinished(ensureUsageToken(visit, "radar"));
       setFinished(true);
       if (little) {
         void unlockAudio().then(() => speak(tr("radar.treasureDone"), { id: "treasure-done", lang }));

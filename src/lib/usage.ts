@@ -44,9 +44,17 @@ function once(flag: string, field: keyof UsageCounts) {
   bump(field);
 }
 
-/** One id per visit. The same id is used for opened and finished. */
+/** One id per visit. The same id is used for opened and finished. Call from an effect or a click, not during render. */
 export function usageToken(kind: "school" | "wonder" | "radar"): string {
   return `${kind}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function ensureUsageToken(
+  slot: { current: string },
+  kind: "school" | "wonder" | "radar",
+): string {
+  if (!slot.current) slot.current = usageToken(kind);
+  return slot.current;
 }
 
 export function markSessionOpened(token: string) {

@@ -9,7 +9,7 @@ import { SpeakButton } from "@/components/SpeakButton";
 import { SpokenText } from "@/components/SpokenText";
 import { isLittle } from "@/lib/age-mode";
 import { loadMastery, loadProfile, recordPracticeSession, setSkillMastery } from "@/lib/demo-store";
-import { markSessionFinished, markSessionOpened, usageToken } from "@/lib/usage";
+import { ensureUsageToken, markSessionFinished, markSessionOpened } from "@/lib/usage";
 import { profileReadingLevel } from "@/lib/reading-level";
 import { PRACTICE_SESSION_LIMIT, type SchoolGradeResult, type SchoolQuestionPayload } from "@/lib/school-agent";
 import type { SkillId } from "@/lib/types";
@@ -54,7 +54,6 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
   const [explaining, setExplaining] = useState(false);
 
   const visit = useRef("");
-  if (!visit.current) visit.current = usageToken("school");
   const answered = avoidIds.length;
   // Which question is on screen, so a late AI explanation never lands on the next one.
   const questionRef = useRef<string | null>(null);
@@ -80,7 +79,7 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
 
   useEffect(() => {
     if (!question) return;
-    const token = visit.current;
+    const token = ensureUsageToken(visit, "school");
     const timer = window.setTimeout(() => markSessionOpened(token), 0);
     return () => window.clearTimeout(timer);
   }, [question]);
@@ -174,7 +173,7 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
     if (answered >= PRACTICE_SESSION_LIMIT || !result?.nextQuestion) {
       // Session over: the parent summary says how many were done today.
       recordPracticeSession({ skillId, answered, correct: correctCount });
-      markSessionFinished(visit.current);
+      markSessionFinished(ensureUsageToken(visit, "school"));
       setQuestion(null);
       setPicked(null);
       setResult(null);
