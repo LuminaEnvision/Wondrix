@@ -77,7 +77,7 @@ test.describe("School door (local mode)", () => {
 
   test("radar: 'I don't know' on every item finishes and lists shaky skills", async ({ page }) => {
     await page.goto("/school/radar");
-    await expect(page.getByText("Short checks for Year 4.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Quick check" })).toBeVisible();
     for (let i = 0; i < 5; i++) {
       const idk = page.getByRole("button", { name: /I don.t know yet/ });
       if (!(await idk.isVisible())) break;

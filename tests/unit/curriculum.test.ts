@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDaySummary, pickFocusSkills, skillsForProfile } from "@/lib/demo-store";
+import { buildDaySummary, huntSkills, pickFocusSkills, skillsForProfile } from "@/lib/demo-store";
 import { GRADE_OPTIONS, gradeFromLabel, skillAllowedForGrade } from "@/lib/grades";
 import { itemsForGrade, pickQuestion, RADAR_BANK, radarForGrade } from "@/lib/radar";
 import { getSkill, SKILL_GRAPH, skillsFromParentNote } from "@/lib/skills";
@@ -108,6 +108,22 @@ describe("focus picking (local School plan)", () => {
   it("calm mode limits focus to one skill", () => {
     expect(pickFocusSkills({}, profile({ calmMode: true }))).toHaveLength(1);
     expect(pickFocusSkills({}, profile())).toHaveLength(2);
+  });
+
+  it("treasure hunt skips the practice cards and keeps the other gaps", () => {
+    const young = profile({ gradeLabel: "Year 1" });
+    const cards = pickFocusSkills({}, young);
+    const hunt = huntSkills({}, young, undefined, cards);
+    for (const id of cards) expect(hunt).not.toContain(id);
+    expect(hunt).toEqual(["halves-quarters", "add-within-100"]);
+  });
+
+  it("a parent or child note leads the hunt when that skill is not a card", () => {
+    const young = profile({ gradeLabel: "Year 1", oneLiner: "fractions are hard" });
+    const cards = pickFocusSkills({}, young);
+    expect(huntSkills({}, young, undefined, cards)[0]).toBe("halves-quarters");
+    const plain = profile({ gradeLabel: "Year 1" });
+    expect(huntSkills({}, plain, "we talked about adding", pickFocusSkills({}, plain))[0]).toBe("add-within-100");
   });
 
   it("only picks subjects the parent chose", () => {

@@ -20,7 +20,7 @@ function subscribeTheme(onStoreChange: () => void) {
   };
 }
 
-/** Compact light/dark toggle for the header (next to language). */
+/** Compact light/dark toggle for the header. */
 export function ThemeIcon() {
   const tr = useT();
   const dark = useSyncExternalStore(subscribeTheme, resolveDarkMode, () => false);

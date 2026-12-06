@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
+import { SkillMark } from "@/components/SkillMark";
 import { loadMastery, loadProfile, pickFocusSkills, profileAgeMode, skillsForProfile } from "@/lib/demo-store";
 import { getSkill, skillTitle } from "@/lib/skills";
 import { markSubjectTouched, subjectScores } from "@/lib/subject-scores";
@@ -18,6 +19,7 @@ export default function SchoolProgramPage() {
     if (!profileKey) return null;
     const profile = loadProfile();
     const mastery = loadMastery();
+    const age = profileAgeMode(profile);
     const focus = pickFocusSkills(mastery, profile);
     const ids = skillsForProfile(profile);
     const bySubject: Record<string, SkillId[]> = {};
@@ -30,7 +32,8 @@ export default function SchoolProgramPage() {
       focus,
       bySubject,
       scores: subjectScores(mastery, profile.subjects),
-      teen: profileAgeMode(profile) === "teen",
+      teen: age === "teen",
+      visual: age !== "teen",
     };
   }, [profileKey]);
 
@@ -64,13 +67,25 @@ export default function SchoolProgramPage() {
                   {data.scores[subject] ?? 0}
                 </span>
               </div>
-              <ul className="flex flex-wrap gap-1.5">
-                {skills.slice(0, 6).map((id) => (
-                  <li key={id} className="wx-week-chip text-[0.7rem]">
-                    {skillTitle(id, lang)}
-                  </li>
-                ))}
-              </ul>
+              {data.visual ? (
+                <ul className="flex flex-wrap gap-2">
+                  {skills.map((id) => (
+                    <li key={id}>
+                      <span className="inline-flex" role="img" aria-label={skillTitle(id, lang)}>
+                        <SkillMark id={id} size={52} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="flex flex-wrap gap-1.5">
+                  {skills.slice(0, 6).map((id) => (
+                    <li key={id} className="wx-week-chip text-[0.7rem]">
+                      {skillTitle(id, lang)}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {startId ? (
                 <Link
                   href={`/school/practice?skill=${startId}`}

@@ -102,7 +102,7 @@ function LittleSchoolPath({
     hydrated && Boolean(sessionStorage.getItem(`wondrix-radar-day:${todayKey()}`));
 
   const stops: PathStop[] = useMemo(() => {
-    const practiceStops: PathStop[] = focus.slice(0, 2).map((id, i) => ({
+    const practiceStops: PathStop[] = focus.map((id, i) => ({
       id: `practice-${id}`,
       href: `/school/practice?skill=${id}`,
       titleKey: "school.stopPractice",
@@ -125,7 +125,7 @@ function LittleSchoolPath({
         done: false,
       },
     ];
-    return [...base, ...practiceStops].slice(0, 5);
+    return [...base, ...practiceStops];
   }, [focus, radarDone]);
 
   const nextIndex = stops.findIndex((s) => !s.done);
@@ -169,17 +169,18 @@ function LittleSchoolPath({
               : tr(stop.titleKey);
           return (
             <li key={stop.id} className="relative z-10 flex justify-center">
+              <div className="relative w-full max-w-[16rem]">
               <Link
                 href={stop.href}
                 onClick={() => littleTapFeedback()}
-                className={`wx-tap flex w-full max-w-[16rem] flex-col items-center gap-2 rounded-[1.75rem] border-2 p-3 text-center transition ${
+                className={`wx-tap flex w-full flex-col items-center gap-2 rounded-[1.75rem] border-2 p-3 text-center transition ${
                   isNext
                     ? "border-[var(--school)] bg-[var(--world-surface)] shadow-[0_0_0_6px_color-mix(in_srgb,var(--school)_22%,transparent)]"
                     : stop.done
                       ? "border-stroke/60 bg-[var(--world-surface)] opacity-70"
                       : "border-stroke bg-[var(--world-surface)]"
                 }`}
-                aria-label={tr(stop.titleKey)}
+                aria-label={word}
                 aria-current={isNext ? "step" : undefined}
               >
                 <span className="relative h-28 w-full overflow-hidden rounded-[1.25rem]">
@@ -198,13 +199,19 @@ function LittleSchoolPath({
                     </span>
                   ) : null}
                 </span>
-                <span className="font-display text-lg font-semibold text-[var(--world-ink)]">
-                  {word}
-                </span>
-                {isNext ? (
-                  <span className="text-xs font-bold text-[var(--school)]">{tr("school.pathNext")}</span>
-                ) : null}
               </Link>
+              <button
+                type="button"
+                className="absolute end-2 top-2 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md"
+                aria-label={`${tr("speak.listen")}: ${word}`}
+                onClick={() => {
+                  littleTapFeedback();
+                  void unlockAudio().then(() => speak(word, { id: `path-listen-${stop.id}`, lang }));
+                }}
+              >
+                <WxGlyph name="voiceOn" size={40} />
+              </button>
+              </div>
             </li>
           );
         })}

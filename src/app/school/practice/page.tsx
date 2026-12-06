@@ -8,8 +8,8 @@ import { PictureChoiceButton } from "@/components/PictureChoiceButton";
 import { SpeakButton } from "@/components/SpeakButton";
 import { SpokenText } from "@/components/SpokenText";
 import { isLittle } from "@/lib/age-mode";
-import { gradeName } from "@/lib/curriculum";
 import { loadMastery, loadProfile, recordPracticeSession, setSkillMastery } from "@/lib/demo-store";
+import { markSessionFinished, markSessionOpened, usageToken } from "@/lib/usage";
 import { profileReadingLevel } from "@/lib/reading-level";
 import { PRACTICE_SESSION_LIMIT, type SchoolGradeResult, type SchoolQuestionPayload } from "@/lib/school-agent";
 import type { SkillId } from "@/lib/types";
@@ -24,12 +24,8 @@ function PracticeInner() {
   return <PracticeSession key={skillId} skillId={skillId} />;
 }
 
-type QuestionResult = { question: SchoolQuestionPayload | null; gradeLabel: string };
-
-async function requestQuestion(skillId: SkillId, avoid: string[]): Promise<QuestionResult> {
+async function requestQuestion(skillId: SkillId, avoid: string[]): Promise<SchoolQuestionPayload | null> {
   const profile = loadProfile();
-  const lang = profile.language === "ar" ? "ar" : "en";
-  const gradeLabel = gradeName(profile.gradeLabel, profile.curriculum, lang);
   try {
     const res = await fetch("/api/school/session", {
       method: "POST",
@@ -37,9 +33,9 @@ async function requestQuestion(skillId: SkillId, avoid: string[]): Promise<Quest
       body: JSON.stringify({ action: "question", profile, skillId, avoidIds: avoid }),
     });
     if (!res.ok) throw new Error("fail");
-    return { question: (await res.json()) as SchoolQuestionPayload, gradeLabel };
+    return (await res.json()) as SchoolQuestionPayload;
   } catch {
-    return { question: null, gradeLabel };
+    return null;
   }
 }
 
@@ -49,7 +45,6 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
   const little = isLittle(useAgeMode());
   useProfileKey();
   const pictureChoices = little || profileReadingLevel() === "not-yet";
-  const hideChoiceText = profileReadingLevel() === "not-yet" || little;
   const [question, setQuestion] = useState<SchoolQuestionPayload | null>(null);
   const [avoidIds, setAvoidIds] = useState<string[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
@@ -57,8 +52,9 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
   const [loading, setLoading] = useState(true);
   const [grading, setGrading] = useState(false);
   const [explaining, setExplaining] = useState(false);
-  const [gradeLabel, setGradeLabel] = useState("");
 
+  const visit = useRef("");
+  if (!visit.current) visit.current = usageToken("school");
   const answered = avoidIds.length;
   // Which question is on screen, so a late AI explanation never lands on the next one.
   const questionRef = useRef<string | null>(null);
@@ -77,11 +73,17 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
     return () => window.clearTimeout(t);
   }, [sessionDone, tr, lang]);
 
-  const showQuestion = useCallback((r: QuestionResult) => {
-    setGradeLabel(r.gradeLabel);
-    setQuestion(r.question);
+  const showQuestion = useCallback((next: SchoolQuestionPayload | null) => {
+    setQuestion(next);
     setLoading(false);
   }, []);
+
+  useEffect(() => {
+    if (!question) return;
+    const token = visit.current;
+    const timer = window.setTimeout(() => markSessionOpened(token), 0);
+    return () => window.clearTimeout(timer);
+  }, [question]);
 
   useEffect(() => {
     let cancelled = false;
@@ -172,6 +174,7 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
     if (answered >= PRACTICE_SESSION_LIMIT || !result?.nextQuestion) {
       // Session over: the parent summary says how many were done today.
       recordPracticeSession({ skillId, answered, correct: correctCount });
+      markSessionFinished(visit.current);
       setQuestion(null);
       setPicked(null);
       setResult(null);
@@ -191,21 +194,9 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
     <AppShell backHref="/school" world="school">
       <div className="space-y-6">
         <div>
-          {!little ? (
-            <p className="text-sm font-bold text-school">{tr("practice.kicker")}</p>
-          ) : null}
           <h1 className="font-display mt-1 text-3xl font-semibold">
             {question ? skillTitle(question.skillId, lang) : tr("practice.title")}
           </h1>
-          {!little ? (
-            <p className="mt-2 text-ink-soft">
-              {gradeLabel ? `${gradeLabel}. ` : ""}
-              {tr("practice.idkOk")}
-              {answered > 0
-                ? ` · ${tr("practice.progress", { n: answered, max: PRACTICE_SESSION_LIMIT })}`
-                : ""}
-            </p>
-          ) : null}
         </div>
 
         {loading ? (
@@ -273,7 +264,6 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
                         id={choice.id}
                         label={choice.label}
                         index={i}
-                        hideLabel={hideChoiceText}
                         disabled={Boolean(result) || grading}
                         selected={selected}
                         toneClassName={tone}
@@ -304,14 +294,9 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
                         }
                         disabled={Boolean(result) || grading}
                         onClick={() => void choose(choice.id)}
-                        className={`block w-full rounded-2xl border px-4 py-3 text-start font-semibold text-ink ${tone}`}
+                        className={`block w-full rounded-2xl border px-4 py-3 text-start font-semibold uppercase tracking-wide text-ink ${tone}`}
                       >
                         {choice.label}
-                        {showRight ? (
-                          <span className="ms-2 text-xs font-bold text-brand">
-                            {tr("practice.correctMark")}
-                          </span>
-                        ) : null}
                       </button>
                     );
                   })}
@@ -320,8 +305,7 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
                   id="idk"
                   label={tr("practice.idk")}
                   index={question.choices.length}
-                  hideLabel={hideChoiceText}
-                  dashed
+                  caution
                   disabled={Boolean(result) || grading}
                   selected={picked === "idk"}
                   onChoose={() => void choose("idk")}
@@ -331,7 +315,7 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
                   type="button"
                   disabled={Boolean(result) || grading}
                   onClick={() => void choose("idk")}
-                  className="block w-full rounded-2xl border border-dashed border-stroke px-4 py-3 text-start text-ink-soft"
+                  className="block w-full rounded-2xl border-2 border-[#d64545] bg-[color-mix(in_srgb,#e23b3b_18%,var(--world-surface))] px-4 py-3 text-start font-semibold uppercase tracking-wide text-ink"
                 >
                   {tr("practice.idk")}
                 </button>
@@ -375,9 +359,6 @@ function PracticeSession({ skillId }: { skillId: SkillId }) {
                     />
                   </>
                 )}
-                {result.nextCoach ? (
-                  <p className="text-sm text-ink-soft">{result.nextCoach}</p>
-                ) : null}
                 <div className="flex flex-wrap gap-3">
                   {canContinue ? (
                     <button

@@ -153,13 +153,21 @@ export function highlightIndexAtChar(sentence: string, charIndex: number): numbe
   return Math.max(0, flat - 1);
 }
 
-/** Map 0→1 audio progress onto a flat syllable/word index. */
+/** Map 0→1 audio progress onto a flat syllable/word index, weighted by length. */
 export function highlightIndexAtProgress(sentence: string, ratio: number): number {
   const parts = flattenSyllables(sentence);
   if (!parts.length) return -1;
   const r = Math.min(1, Math.max(0, ratio));
   if (r >= 0.999) return parts.length - 1;
-  return Math.min(parts.length - 1, Math.floor(r * parts.length));
+  const weights = parts.map((p) => Math.max(2, p.length));
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  const target = r * total;
+  let acc = 0;
+  for (let i = 0; i < weights.length; i++) {
+    acc += weights[i]!;
+    if (target < acc) return i;
+  }
+  return parts.length - 1;
 }
 
 /** Flat list of speakable syllable chunks for highlight timing. */

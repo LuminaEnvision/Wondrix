@@ -78,7 +78,7 @@ test.describe("first run + parent controls", () => {
     await expect(page.getByText("Year 3", { exact: true })).toHaveCount(0);
 
     await page.goto("/school/radar");
-    await expect(page.getByText("Short checks for Year 10.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Quick check" })).toBeVisible();
   });
 
   test("choosing the American curriculum shows US grade names everywhere", async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe("first run + parent controls", () => {
     await page.goto("/school");
     await expect(page.getByText(/Grade 3/)).toBeVisible();
     await page.goto("/school/radar");
-    await expect(page.getByText("Short checks for Grade 3.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Quick check" })).toBeVisible();
   });
 
   test("calm mode shows a single focus skill", async ({ page }) => {

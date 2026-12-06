@@ -3,6 +3,45 @@
 All notable work on the Wondrix January prototype.  
 Plan source: [docs/PROJECT_CANVAS.md](./docs/PROJECT_CANVAS.md) (exported from Cursor canvas **`wondrix-education-agent-plan`**).
 
+## 6 December 2026
+
+Shipped on `main`. Includes the Next.js 16.5.0 security update and the app and website work below.
+
+### Security
+- Next.js **16.4.6 → 16.5.0** (`054a17f`, merged from `chore/next-security-16.5.0`). `experimental.agentUpgrade` is `"security"`.
+
+### English only
+- The language switch is removed from the header and from setup. `currentLang()` is always English, so voice and mic stay English. If a saved profile or `wondrix-language` is Arabic, it is set back to English on load.
+- Arabic strings stay in `src/lib/i18n/ar.ts`. They are not shown.
+- Terms (English and Arabic) say Wondrix is a **participant** in the Create AI Agents Championship. They no longer say the product was built with Dubai Chamber of Digital Economy.
+- Privacy “Your choices” no longer says the parent can change the language. The data list still names language among what can be stored on the device.
+
+### Website
+- Wonder: past chats can be reopened and continued.
+- Parent: a summary of topics and safety redirects in the app. No email, push, or weekly mail.
+- Ages on the site: “Starting with ages 5–12.” No teen career line.
+- Footer: “Participant in the Create AI Agents Championship.” The Championship banner opens `https://www.dubaichamberdigital.com/en/create-ai-agents`. The Chamber banner opens `https://www.dubaichamberdigital.com/en`.
+- Roadmap cards have no numbers. Listen is lowest, Schools in the middle, More markets highest. The schools card says the next step is to ask, and that assessment data would be shared only with consent.
+
+### Parent
+- On this device only: a count of sessions opened and sessions finished (`src/lib/usage.ts`). No chat text, child names, or answers. The line “A count only. No names, chats, or answers.” is not shown.
+- Wondrix avatars are the six costume owls (explorer, artist, scientist, athlete, chef, musician). The row wraps so all six are visible.
+
+### School
+- Skills builder: no “New”, “Needs practice”, “Growing”, or “Secure” label. Skills not yet practised stay at the top. Practised skills move down. Card colour marks the difference.
+- Each skill has its own picture (`src/components/SkillMark.tsx`). Skills builder keeps the full name beside that picture. School program, for Little and Explorer, shows the pictures instead of name chips. Teen program cards still show the written names.
+- Practice and the quick check no longer add side notes: no year, no “I don’t know” is ok, no “School · Practice”, no “n of 5 today”, no “Correct”, no coach aside, and no “Short checks for Year 4…”. The question, the choices, and the “I don’t know yet” button stay. Answer words are shown in capital letters. “I don’t know yet” is a red card on every age. Listen controls are the icon only. Little path cards show the picture and the listen icon. The written name and “Next stop” are not on the card.
+- Little school path: Treasure hunt, Story time, Living, and Measuring each have a listen icon in the corner. The icon says that card’s name. The picture still opens the activity.
+- Treasure hunt asks the skills that are not already a practice card. It uses parent notes, the child’s Wonder topic, and progress, and it skips secure skills. Living things and Measuring stay on their own cards. More practice cards can be added later without returning to the hunt.
+- Reading stories, three per age: Little — The sunny path, The red bucket, The racing drop. Explorer — Night lights, Two bags, The small boat. Teen — The question notebook, A complete path, The same moon.
+- Tapping a story name says that name, for every age.
+- Reading highlight: a Reading request asks ElevenLabs for character start times. When those times match the sentence, the highlight follows the audio clock, including when the speed slider changes. If the times do not match, or the voice is Kokoro or the browser, the highlight is a length-weighted estimate.
+
+### Docs in this push
+- `docs/standards-map.md`: the existing 22 skills against England KS1–KS2 and TIMSS 2019 Grade 4. Cells and microbes has no match in those sources. Linear equations is a low match (Year 6 missing-number algebra). UAE Ministry pages that opened do not state per-skill outcomes.
+- `docs/AGE_MODES.md`: Little about 5–6, Explorer about 7–12, Teen about 13–17. The on-screen picker is still Little 5–7, Explorer 8–10, Teen 11–17.
+- `docs/NEXT_CHANGES_DECK_DEMO.md`: deck and website wording. Teen stays in the app and off the public site. No career-orientation build.
+
 ## [Unreleased]
 
 ### Added (Little mode — ages 5–7)

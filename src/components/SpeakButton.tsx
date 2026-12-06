@@ -121,7 +121,6 @@ export function SpeakButton({
           className="inline-block h-0 w-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-current"
           aria-hidden
         />
-        {tr("speak.listen")}
       </button>
       {mine && s.state === "unavailable" ? (
         <span className="text-xs text-ink-soft" role="status">

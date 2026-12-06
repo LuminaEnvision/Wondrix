@@ -9,7 +9,7 @@
 
 import { useSyncExternalStore } from "react";
 import { gradeName } from "./curriculum";
-import { asLang, t, type Lang, type MessageKey } from "./i18n";
+import { t, type Lang, type MessageKey } from "./i18n";
 import { childStorageKey, HOUSEHOLD_KEY } from "./household";
 import { loadProfile, MASTERY_KEY, saveProfile, setActiveChatId } from "./demo-store";
 import { PROFILE_CHANGED_EVENT } from "./types";
@@ -74,13 +74,7 @@ export function useProfileGradeName(): string {
 }
 
 function readLang(): Lang {
-  try {
-    const stored = localStorage.getItem(LANG_KEY);
-    if (stored) return asLang(stored);
-  } catch {
-    /* ignore */
-  }
-  return asLang(loadProfile().language);
+  return "en";
 }
 
 /** Saved app language; "en" on the server and during hydration. */

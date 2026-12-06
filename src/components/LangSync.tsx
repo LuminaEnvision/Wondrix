@@ -1,24 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { langInfo } from "@/lib/i18n";
-import { useLang } from "@/lib/use-client-state";
+import { saveLanguage } from "@/lib/use-client-state";
 
-/** Keeps <html lang dir> in sync with the saved language (RTL for Arabic). */
+/** English across every page until Arabic copy is approved. */
 export function LangSync() {
-  const lang = useLang();
-  const pathname = usePathname();
-  const englishOnly = pathname === "/website";
   useEffect(() => {
-    if (englishOnly) {
-      document.documentElement.lang = "en";
-      document.documentElement.dir = "ltr";
-      return;
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+    try {
+      const stored = localStorage.getItem("wondrix-language");
+      const raw = localStorage.getItem("wondrix-profile");
+      const profileLang = raw ? (JSON.parse(raw) as { language?: string }).language : undefined;
+      if (stored === "ar" || profileLang === "ar") saveLanguage("en");
+    } catch {
+      /* ignore */
     }
-    const info = langInfo(lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = info.dir;
-  }, [lang, englishOnly]);
+  }, []);
   return null;
 }

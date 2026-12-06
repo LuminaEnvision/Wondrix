@@ -625,6 +625,19 @@ html[data-age="teen"] .wx-school-door {
   box-shadow: var(--shadow-card);
   transition: transform 0.2s ease;
 }
+.wx-school-skill-card--shaky {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--stroke));
+  background: color-mix(in srgb, var(--accent) 14%, var(--world-surface));
+}
+.wx-school-skill-card--growing {
+  border-color: color-mix(in srgb, var(--school) 45%, var(--stroke));
+  background: color-mix(in srgb, var(--school) 12%, var(--world-surface));
+}
+.wx-school-skill-card--secure {
+  border-color: color-mix(in srgb, var(--world-ink) 10%, var(--stroke));
+  background: color-mix(in srgb, var(--world-ink) 5%, var(--world-surface));
+  box-shadow: none;
+}
 .wx-school-skill-card:active { transform: scale(0.98); }
 .wx-skill-glyph {
   display: inline-flex;

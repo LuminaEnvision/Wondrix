@@ -8,7 +8,6 @@ import {
   markSetupSkipped,
   setParentPin,
 } from "@/lib/parent-auth";
-import { LanguagePicker } from "@/components/LanguagePicker";
 import { useHydrated, useT } from "@/lib/use-client-state";
 
 export function SetupGate({ children }: { children: React.ReactNode }) {
@@ -68,7 +67,6 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="space-y-4 rounded-3xl border border-stroke bg-card p-5">
-        <LanguagePicker />
         <label className="block space-y-1">
           <span className="text-sm font-bold text-ink-soft">{tr("setup.create")}</span>
           <input

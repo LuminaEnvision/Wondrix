@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Mascot } from "@/components/Mascot";
 import { PictureChoiceButton } from "@/components/PictureChoiceButton";
 import { SpokenText } from "@/components/SpokenText";
 import { isLittle, littleTapFeedback } from "@/lib/age-mode";
-import { saveMastery, loadMastery } from "@/lib/demo-store";
-import { radarForGrade, seededRandom, shuffleChoices } from "@/lib/radar";
-import { profileReadingLevel } from "@/lib/reading-level";
+import { huntSkills, loadExtraTopic, loadMastery, loadProfile, pickFocusSkills, saveMastery } from "@/lib/demo-store";
+import { markSessionFinished, markSessionOpened, usageToken } from "@/lib/usage";
+import { radarForGrade, radarForSkills, seededRandom, shuffleChoices } from "@/lib/radar";
 import { nextMastery } from "@/lib/school-agent";
 import { skillTitle } from "@/lib/skills";
 import type { MasteryLevel, SkillId } from "@/lib/types";
@@ -18,7 +18,6 @@ import { useAgeMode } from "@/lib/use-age-mode";
 import {
   useLang,
   useProfileGradeLabel,
-  useProfileGradeName,
   useProfileKey,
   useT,
 } from "@/lib/use-client-state";
@@ -34,12 +33,10 @@ export default function RadarPage() {
 }
 
 function RadarRun({ gradeLabel }: { gradeLabel: string }) {
-  const gradeShown = useProfileGradeName();
   const tr = useT();
   const lang = useLang();
   const little = isLittle(useAgeMode());
   useProfileKey();
-  const hideChoiceText = little || profileReadingLevel() === "not-yet";
   const [seed, setSeed] = useState<number | null>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- random seed must wait for the client
@@ -48,17 +45,32 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
   const bank = useMemo(() => {
     if (!gradeLabel || seed === null) return [];
     const rand = seededRandom(seed);
-    return radarForGrade(gradeLabel, 5).map((item) => ({
+    const profile = loadProfile();
+    const mastery = loadMastery();
+    const cards = pickFocusSkills(mastery, profile);
+    const picked = little
+      ? radarForSkills(gradeLabel, huntSkills(mastery, profile, loadExtraTopic(), cards))
+      : radarForGrade(gradeLabel, 5);
+    return picked.map((item) => ({
       ...item,
       choices: shuffleChoices(item.choices, rand),
     }));
-  }, [gradeLabel, seed]);
+  }, [gradeLabel, seed, little]);
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
   const [shaky, setShaky] = useState<SkillId[]>([]);
   const [stars, setStars] = useState(0);
+  const visit = useRef("");
+  if (!visit.current) visit.current = usageToken("radar");
 
   const item = bank[index];
+
+  useEffect(() => {
+    if (!item) return;
+    const token = visit.current;
+    const timer = window.setTimeout(() => markSessionOpened(token), 0);
+    return () => window.clearTimeout(timer);
+  }, [item]);
 
   useEffect(() => {
     if (!little || !item || finished) return;
@@ -109,6 +121,7 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
 
     if (index + 1 >= bank.length) {
       sessionStorage.setItem(`wondrix-radar-day:${todayKey()}`, "1");
+      markSessionFinished(visit.current);
       setFinished(true);
       if (little) {
         void unlockAudio().then(() => speak(tr("radar.treasureDone"), { id: "treasure-done", lang }));
@@ -155,7 +168,7 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
             </div>
           </div>
 
-          {finished ? (
+          {finished || bank.length === 0 ? (
             <div className="flex flex-col items-center gap-4 text-center">
               <button
                 type="button"
@@ -207,7 +220,6 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
                     id={choice.id}
                     label={choice.label}
                     index={i}
-                    hideLabel={hideChoiceText}
                     onChoose={() => answer(choice.id)}
                   />
                 ))}
@@ -215,8 +227,7 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
                   id="idk"
                   label={tr("practice.idk")}
                   index={item.choices.length}
-                  hideLabel={hideChoiceText}
-                  dashed
+                  caution
                   onChoose={() => answer("idk")}
                 />
               </div>
@@ -241,11 +252,7 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
           />
         </div>
         <div>
-          <p className="text-sm font-bold text-school">{tr("radar.kicker")}</p>
           <h1 className="font-display mt-1 text-3xl font-semibold">{tr("radar.title")}</h1>
-          <p className="mt-2 text-ink-soft">
-            {tr("radar.intro", { grade: gradeShown || tr("radar.yourGrade") })}
-          </p>
         </div>
 
         {finished ? (
@@ -272,17 +279,14 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
           <p className="text-ink-soft">{tr("radar.loading")}</p>
         ) : (
           <div className="rounded-3xl border border-stroke bg-card p-6">
-            <p className="text-sm font-bold text-ink-soft">
-              {index + 1} / {bank.length} · {skillTitle(item.skillId, lang)}
-            </p>
-            <p className="mt-3 text-lg font-semibold text-ink">{item.prompt}</p>
+            <p className="text-lg font-semibold text-ink">{item.prompt}</p>
             <div className="mt-5 space-y-3">
               {item.choices.map((choice) => (
                 <button
                   key={choice.id}
                   type="button"
                   onClick={() => answer(choice.id)}
-                  className="block w-full rounded-2xl border border-stroke bg-bg/50 px-4 py-3 text-start font-semibold text-ink"
+                  className="block w-full rounded-2xl border border-stroke bg-bg/50 px-4 py-3 text-start font-semibold uppercase tracking-wide text-ink"
                 >
                   {choice.label}
                 </button>
@@ -290,7 +294,7 @@ function RadarRun({ gradeLabel }: { gradeLabel: string }) {
               <button
                 type="button"
                 onClick={() => answer("idk")}
-                className="block w-full rounded-2xl border border-dashed border-stroke px-4 py-3 text-start text-ink-soft"
+                className="block w-full rounded-2xl border-2 border-[#d64545] bg-[color-mix(in_srgb,#e23b3b_18%,var(--world-surface))] px-4 py-3 text-start font-semibold uppercase tracking-wide text-ink"
               >
                 {tr("practice.idk")}
               </button>

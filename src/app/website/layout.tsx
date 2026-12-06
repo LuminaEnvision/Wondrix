@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 const title = "A learning partner for your child";
 const description =
-  "Wondrix helps families at home: School practice by grade, Wonder for safe curiosity, and Parent control with no scary scores. Built for Dubai Create, Best Societal AI Agent category participant.";
+  "A learning partner for your child. School practice, safe curiosity, and a parent summary of topics and safety redirects. Participant in the Create AI Agents Championship.";
 
 export const metadata: Metadata = {
   title,

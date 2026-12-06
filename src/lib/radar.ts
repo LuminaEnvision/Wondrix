@@ -387,6 +387,16 @@ export function radarForGrade(gradeLabel: string, limit = 4): RadarItem[] {
   return [...bySkill.values()].slice(0, limit);
 }
 
+/** One question per skill, in the order given. Skips a skill with nothing for this grade. */
+export function radarForSkills(gradeLabel: string, skillIds: readonly SkillId[]): RadarItem[] {
+  const out: RadarItem[] = [];
+  for (const id of skillIds) {
+    const item = itemsForGrade(gradeLabel, id)[0];
+    if (item) out.push(item);
+  }
+  return out;
+}
+
 /**
  * Shuffle answer options every time a question is shown, so the correct answer is not
  * always in the same place (authors tend to write it first). Grading uses choice ids,

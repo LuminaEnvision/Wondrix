@@ -18,8 +18,8 @@ export function PictureChoiceButton({
   index = 0,
   onChoose,
   disabled = false,
-  hideLabel = false,
   dashed = false,
+  caution = false,
   selected = false,
   toneClassName,
 }: {
@@ -28,9 +28,8 @@ export function PictureChoiceButton({
   index?: number;
   onChoose: () => void;
   disabled?: boolean;
-  /** Hide visible text (still spoken + in aria). */
-  hideLabel?: boolean;
   dashed?: boolean;
+  caution?: boolean;
   selected?: boolean;
   toneClassName?: string;
 }) {
@@ -49,8 +48,10 @@ export function PictureChoiceButton({
 
   return (
     <div
-      className={`flex min-h-20 items-stretch gap-2 rounded-[1.5rem] border-2 bg-[var(--world-surface)] shadow-[var(--shadow-card)] ${
-        dashed ? "border-dashed border-stroke" : "border-stroke"
+      className={`flex min-h-20 items-stretch gap-2 rounded-[1.5rem] border-2 shadow-[var(--shadow-card)] ${
+        caution
+          ? "border-[#d64545] bg-[color-mix(in_srgb,#e23b3b_18%,var(--world-surface))]"
+          : `bg-[var(--world-surface)] ${dashed ? "border-dashed border-stroke" : "border-stroke"}`
       } ${selected ? "ring-2 ring-[var(--world-accent)]" : ""} ${toneClassName ?? ""}`}
     >
       <button
@@ -72,24 +73,19 @@ export function PictureChoiceButton({
             className="size-12 text-white"
           />
         </span>
-        {hideLabel ? (
-          <span className="sr-only">{label}</span>
-        ) : (
-          <span className="line-clamp-2 text-lg font-bold text-[var(--world-ink)]">{label}</span>
-        )}
+        <span className="line-clamp-2 text-lg font-bold uppercase tracking-wide text-[var(--world-ink)]">
+          {label}
+        </span>
       </button>
       <button
         type="button"
         disabled={disabled}
         onClick={(e) => void play(e)}
         aria-label={`${tr("common.playChoice")}: ${label}`}
-        className="wx-tap flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 border-s border-stroke text-[var(--world-accent)] disabled:opacity-60"
+        className="wx-tap flex w-14 shrink-0 items-center justify-center border-s border-stroke text-[var(--world-accent)] disabled:opacity-60"
       >
         <span className="text-2xl leading-none" aria-hidden>
           ▶
-        </span>
-        <span className="text-[0.65rem] font-bold uppercase tracking-wide">
-          {tr("common.playChoice")}
         </span>
       </button>
     </div>

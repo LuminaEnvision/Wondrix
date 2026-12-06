@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { AppShell } from "@/components/AppShell";
-import { WxGlyph } from "@/components/WxGlyph";
+import { SkillMark } from "@/components/SkillMark";
 import { loadMastery, loadProfile, profileAgeMode, skillsForProfile } from "@/lib/demo-store";
 import { getSkill, skillTitle } from "@/lib/skills";
 import { markSubjectTouched, subjectScores } from "@/lib/subject-scores";
 import type { MasteryLevel, SkillId } from "@/lib/types";
 import { useLang, useProfileKey, useT } from "@/lib/use-client-state";
 
-const LEVEL_LABEL: Record<MasteryLevel, "school.levelUnknown" | "school.levelShaky" | "school.levelGrowing" | "school.levelSecure"> = {
-  unknown: "school.levelUnknown",
-  shaky: "school.levelShaky",
-  growing: "school.levelGrowing",
-  secure: "school.levelSecure",
+const LEVEL_RANK: Record<MasteryLevel, number> = {
+  unknown: 0,
+  shaky: 1,
+  growing: 2,
+  secure: 3,
 };
 
 export default function SkillsBuilderPage() {
@@ -32,6 +32,9 @@ export default function SkillsBuilderPage() {
     for (const id of ids) {
       const sub = getSkill(id).subject;
       (bySubject[sub] ??= []).push(id);
+    }
+    for (const list of Object.values(bySubject)) {
+      list.sort((a, b) => LEVEL_RANK[mastery[a] ?? "unknown"] - LEVEL_RANK[mastery[b] ?? "unknown"]);
     }
     return { profile, mastery, scores, bySubject, teen: profileAgeMode(profile) === "teen" };
   }, [profileKey]);
@@ -51,7 +54,6 @@ export default function SkillsBuilderPage() {
           <h1 className="font-display text-2xl font-semibold text-[var(--world-ink)]">
             {tr("school.doorSkills")}
           </h1>
-          <p className="mt-1 text-sm text-[var(--world-ink-soft)]">{tr("school.skillsIntro")}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -83,17 +85,14 @@ export default function SkillsBuilderPage() {
                     <Link
                       href={`/school/practice?skill=${id}`}
                       onClick={() => markSubjectTouched(subject)}
-                      className="wx-school-skill-card flex items-center gap-3 p-3"
+                      className={`wx-school-skill-card wx-school-skill-card--${level} flex items-center gap-3 p-3`}
                     >
                       <span className="wx-skill-glyph">
-                        <WxGlyph name={subject === "math" ? "math" : "science"} size={40} />
+                        <SkillMark id={id} size={40} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-[var(--world-ink)]">
                           {skillTitle(id, lang)}
-                        </span>
-                        <span className="text-xs font-bold text-[var(--world-ink-soft)]">
-                          {tr(LEVEL_LABEL[level])}
                         </span>
                       </span>
                     </Link>

@@ -31,6 +31,8 @@ export type SpeakOpts = {
   id?: string;
   /** Force EN/AR for /api/tts (defaults to currentLang()). */
   lang?: "en" | "ar";
+  /** Ask ElevenLabs for character times so Reading highlight follows the audio clock. */
+  timestamps?: boolean;
   /** Called once when this text finished playing, or could not play (not when stopped or replaced). */
   onEnd?: () => void;
   /**
@@ -64,6 +66,24 @@ let pendingProgress: {
   onBoundary?: (charIndex: number) => void;
 } | null = null;
 let progressRaf = 0;
+/** Character start times (seconds in the audio file) for the clip playing now. */
+let activeAlign: number[] | null = null;
+
+function charIndexAtTime(starts: number[], time: number): number {
+  let lo = 0;
+  let hi = starts.length - 1;
+  let ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (starts[mid]! <= time + 0.02) {
+      ans = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return ans;
+}
 
 function clearProgressWatch() {
   if (progressRaf) {
@@ -72,26 +92,29 @@ function clearProgressWatch() {
   }
 }
 
+function reportAudioTime(el: HTMLAudioElement, token: number) {
+  if (token !== playToken || !pendingProgress || pendingProgress.token !== token) return;
+  const time = el.currentTime;
+  if (activeAlign && pendingProgress.onBoundary) {
+    pendingProgress.onBoundary(charIndexAtTime(activeAlign, time));
+  }
+  const d = el.duration;
+  if (Number.isFinite(d) && d > 0 && pendingProgress.onProgress) {
+    pendingProgress.onProgress(Math.min(1, Math.max(0, time / d)));
+  }
+}
+
 function watchAudioProgress(el: HTMLAudioElement, token: number) {
   clearProgressWatch();
   const tick = () => {
     if (token !== playToken || !pendingProgress || pendingProgress.token !== token) return;
-    const d = el.duration;
-    if (Number.isFinite(d) && d > 0 && pendingProgress.onProgress) {
-      pendingProgress.onProgress(Math.min(1, Math.max(0, el.currentTime / d)));
-    }
+    reportAudioTime(el, token);
     if (!el.paused && !el.ended) {
       progressRaf = requestAnimationFrame(tick);
     }
   };
   progressRaf = requestAnimationFrame(tick);
-  el.ontimeupdate = () => {
-    if (token !== playToken || !pendingProgress?.onProgress) return;
-    const d = el.duration;
-    if (Number.isFinite(d) && d > 0) {
-      pendingProgress.onProgress(Math.min(1, Math.max(0, el.currentTime / d)));
-    }
-  };
+  el.ontimeupdate = () => reportAudioTime(el, token);
 }
 
 /** What the voice is doing right now (for play buttons and "speaking" indicators). */
@@ -245,6 +268,7 @@ function stopAllAudio() {
     URL.revokeObjectURL(audioUrl);
     audioUrl = null;
   }
+  activeAlign = null;
   kokoroWorker?.postMessage({ type: "speak", id: -1, sentences: [], voice: KOKORO_VOICE, speed: 1 });
 }
 
@@ -576,6 +600,7 @@ async function fetchServerTts(
   text: string,
   lang: "en" | "ar",
   token: number,
+  timestamps = false,
 ): Promise<Response | null> {
   void token; // kept for callers; the abort controller below cancels stale requests
   const controller = new AbortController();
@@ -584,7 +609,7 @@ async function fetchServerTts(
     return await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, lang }),
+      body: JSON.stringify({ text, lang, timestamps }),
       // ElevenLabs cold start can be slow; still bound so Listen cannot hang forever.
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(18000)]),
     });
@@ -603,7 +628,7 @@ async function speakAzure(text: string, opts: SpeakOpts, token: number): Promise
   let res: Response | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (token !== playToken) return false;
-    res = await fetchServerTts(text, lang, token);
+    res = await fetchServerTts(text, lang, token, opts.timestamps === true);
     if (!res) {
       if (attempt === 0) continue;
       return false;
@@ -619,7 +644,27 @@ async function speakAzure(text: string, opts: SpeakOpts, token: number): Promise
   }
   if (!res?.ok || token !== playToken) return false;
 
-  const blob = await res.blob();
+  const type = res.headers.get("content-type") ?? "";
+  let blob: Blob;
+  activeAlign = null;
+  if (type.includes("application/json")) {
+    const data = (await res.json()) as {
+      audioBase64?: string;
+      characters?: string[];
+      startTimes?: number[];
+    };
+    if (!data.audioBase64) return false;
+    const spoken = (data.characters ?? []).join("");
+    if (spoken === text && Array.isArray(data.startTimes) && data.startTimes.length === spoken.length) {
+      activeAlign = data.startTimes;
+    }
+    const binary = atob(data.audioBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    blob = new Blob([bytes], { type: "audio/mpeg" });
+  } else {
+    blob = await res.blob();
+  }
   if (token !== playToken) return false;
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(blob);

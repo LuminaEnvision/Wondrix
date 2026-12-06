@@ -4,8 +4,7 @@
  * - The language lives in the saved profile (`profile.language`), so every API
  *   call already carries it and the agents can answer in that language.
  * - `t(key, vars, lang)` works anywhere; components use `useT()` (see use-client-state).
- * - Server render and the first client render are always English; the saved
- *   language applies right after hydration (no hydration mismatch).
+ * - The app UI, voice, and mic stay English until the language switch returns.
  */
 import { ar } from "./ar";
 import { en, type MessageKey } from "./en";
@@ -35,21 +34,9 @@ export function t(key: MessageKey, vars?: Record<string, string | number>, lang:
   return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
 }
 
-/** Device-level language key (same as useLang / LanguageIcon). */
-const LANG_KEY = "wondrix-language";
-
-/** Read the saved language outside React (voice, mic). English on the server. */
+/** Voice and mic stay English while the language switch is hidden. */
 export function currentLang(): Lang {
-  if (typeof window === "undefined") return "en";
-  try {
-    // Prefer the device language toggle — TTS/mic must match the UI, not a stale profile field.
-    const stored = localStorage.getItem(LANG_KEY);
-    if (stored) return asLang(stored);
-    const raw = localStorage.getItem("wondrix-profile");
-    return asLang(raw ? (JSON.parse(raw) as { language?: unknown }).language : undefined);
-  } catch {
-    return "en";
-  }
+  return "en";
 }
 
 /** One line for agent prompts: which language to write in. Empty for English. */

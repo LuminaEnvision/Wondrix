@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AppShell } from "@/components/AppShell";
 import { loadProfile, profileAgeMode, profileReadingLevel, readingSpeechRate } from "@/lib/demo-store";
-import { READING_STORIES, storySentences } from "@/lib/reading-stories";
+import { storiesForAge, storySentences, type ReadingStory } from "@/lib/reading-stories";
 import {
   estimateLineMs,
   flattenSyllables,
@@ -88,7 +88,10 @@ export default function ReadingPage() {
   const tr = useT();
   const lang = useLang();
   const hydrated = useHydrated();
-  const story = READING_STORIES[0];
+  const age = hydrated ? profileAgeMode(loadProfile()) : "explorer";
+  const stories = storiesForAge(age);
+  const [storyId, setStoryId] = useState(stories[0]?.id ?? "path");
+  const story: ReadingStory = stories.find((item) => item.id === storyId) ?? stories[0]!;
   const lines = storySentences(story, lang);
   const [index, setIndex] = useState(0);
   const preferredRate = hydrated
@@ -106,6 +109,8 @@ export default function ReadingPage() {
   const playIdRef = useRef<string | null>(null);
   /** True once the engine reported real progress/boundary — skip blind estimate. */
   const syncedRef = useRef(false);
+  /** True once character times from the audio file are driving the highlight. */
+  const preciseRef = useRef(false);
 
   // Keep line index valid when switching EN ↔ AR (different sentence counts).
   if (index > Math.max(0, lines.length - 1)) setIndex(Math.max(0, lines.length - 1));
@@ -115,6 +120,7 @@ export default function ReadingPage() {
     timersRef.current = [];
     setActiveSyllable(-1);
     syncedRef.current = false;
+    preciseRef.current = false;
   }, []);
 
   /** Last-resort estimate only if the engine never reports progress (some browsers). */
@@ -156,13 +162,15 @@ export default function ReadingPage() {
           id,
           rate,
           lang,
+          timestamps: true,
           onProgress: (ratio) => {
-            if (playIdRef.current !== id) return;
+            if (playIdRef.current !== id || preciseRef.current) return;
             syncedRef.current = true;
             setActiveSyllable(highlightIndexAtProgress(sentence, ratio));
           },
           onBoundary: (charIndex) => {
-            if (playIdRef.current !== id) return;
+            if (playIdRef.current !== id || charIndex < 0) return;
+            preciseRef.current = true;
             syncedRef.current = true;
             setActiveSyllable(highlightIndexAtChar(sentence, charIndex));
           },
@@ -223,6 +231,31 @@ export default function ReadingPage() {
           <h1 className="font-display text-2xl font-semibold text-[var(--world-ink)]">
             {tr("school.doorReading")}
           </h1>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {stories.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                const title = tr(item.titleKey);
+                if (item.id !== story.id) {
+                  pause();
+                  setStoryId(item.id);
+                  setIndex(0);
+                }
+                void unlockAudio().then(() => speak(title, { id: `read-title-${item.id}`, lang }));
+              }}
+              className={`rounded-full px-3 py-1.5 text-sm font-bold ${
+                item.id === story.id
+                  ? "bg-[var(--school)] text-white"
+                  : "border border-stroke text-[var(--world-ink)]"
+              }`}
+            >
+              {tr(item.titleKey)}
+            </button>
+          ))}
         </div>
 
         <div className="wx-reading-stage rounded-[1.75rem] p-5">

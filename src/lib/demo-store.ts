@@ -92,6 +92,35 @@ export function pickFocusSkills(
   return unique.length ? unique : gradeDefaults.slice(0, limit);
 }
 
+/**
+ * Treasure hunt skills: parent notes, the child's Wonder topic, and progress,
+ * excluding the practice cards. Secure skills are already covered.
+ */
+export function huntSkills(
+  mastery: Partial<Record<SkillId, MasteryLevel>>,
+  profile: Pick<ParentProfile, "gradeLabel" | "oneLiner" | "unitNote" | "subjects" | "calmMode">,
+  childNote: string | undefined,
+  cardSkills: SkillId[],
+  limit = 4,
+): SkillId[] {
+  const cards = new Set(cardSkills);
+  const allowed = skillsForProfile(profile);
+  const parentNote = `${profile.oneLiner ?? ""} ${profile.unitNote ?? ""}`;
+  const keep = (id: SkillId) => !cards.has(id) && mastery[id] !== "secure" && mastery[id] !== "growing";
+  const ordered = [
+    ...skillsFromParentNote(parentNote).filter((id) => allowed.includes(id) && keep(id)),
+    ...skillsFromParentNote(childNote ?? "").filter((id) => allowed.includes(id) && keep(id)),
+    ...allowed.filter((id) => keep(id) && mastery[id] === "shaky"),
+    ...allowed.filter((id) => keep(id) && !mastery[id]),
+  ];
+  const unique: SkillId[] = [];
+  for (const id of ordered) {
+    if (!unique.includes(id)) unique.push(id);
+    if (unique.length >= limit) break;
+  }
+  return unique;
+}
+
 /** One finished School practice session (today only; the parent summary reads it). */
 export type PracticeSession = { skillId: SkillId; answered: number; correct: number };
 

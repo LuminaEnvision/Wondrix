@@ -38,29 +38,89 @@ function escapeXml(text: string) {
     .replace(/'/g, "&apos;");
 }
 
-async function elevenLabsTts(text: string, lang: string): Promise<Response | null> {
+async function elevenLabsBody(text: string, lang: string): Promise<Record<string, unknown> | null> {
   const key = process.env.ELEVENLABS_API_KEY?.trim();
   if (!key) return null;
-
   const isAr = lang === "ar";
-  const voiceId =
-    (isAr ? process.env.ELEVENLABS_VOICE_ID_AR : process.env.ELEVENLABS_VOICE_ID)?.trim() ||
-    (isAr ? DEFAULT_ELEVEN_VOICE_AR : DEFAULT_ELEVEN_VOICE_EN);
-  // Flash v2.5: Arabic supported, ~half the credit cost of multilingual_v2, low latency.
   const modelId = process.env.ELEVENLABS_MODEL_ID?.trim() || "eleven_flash_v2_5";
-  const started = Date.now();
-
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`;
   const body: Record<string, unknown> = {
     text,
     model_id: modelId,
-    // Slightly slower + stable for kids listening.
     voice_settings: { stability: 0.45, similarity_boost: 0.75, style: 0.2, use_speaker_boost: true },
   };
-  // language_code is honored by Flash / v2.5 family (ignored by multilingual_v2).
   if (modelId.includes("flash") || modelId.includes("turbo") || modelId.includes("v2_5")) {
     body.language_code = isAr ? "ar" : "en";
   }
+  return body;
+}
+
+function elevenVoice(lang: string): string | null {
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
+  if (!key) return null;
+  const isAr = lang === "ar";
+  return (
+    (isAr ? process.env.ELEVENLABS_VOICE_ID_AR : process.env.ELEVENLABS_VOICE_ID)?.trim() ||
+    (isAr ? DEFAULT_ELEVEN_VOICE_AR : DEFAULT_ELEVEN_VOICE_EN)
+  );
+}
+
+/** Character start times in the audio file, so highlight follows playbackRate. */
+async function elevenLabsAligned(text: string, lang: string): Promise<Response | null> {
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
+  const voiceId = elevenVoice(lang);
+  const body = await elevenLabsBody(text, lang);
+  if (!key || !voiceId || !body) return null;
+  const started = Date.now();
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=mp3_44100_128`;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "xi-api-key": key,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.warn(`[tts] elevenlabs timestamps fail ${Date.now() - started}ms · HTTP ${res.status} · ${detail.slice(0, 160)}`);
+      return null;
+    }
+    const data = (await res.json()) as {
+      audio_base64?: string;
+      alignment?: { characters?: string[]; character_start_times_seconds?: number[] };
+      normalized_alignment?: { characters?: string[]; character_start_times_seconds?: number[] };
+    };
+    const align =
+      data.normalized_alignment?.characters?.join("") === text
+        ? data.normalized_alignment
+        : data.alignment?.characters?.join("") === text
+          ? data.alignment
+          : data.normalized_alignment ?? data.alignment;
+    if (!data.audio_base64 || !align?.character_start_times_seconds) return null;
+    console.info(`[tts] elevenlabs timestamps ok ${Date.now() - started}ms (${text.length} chars)`);
+    return NextResponse.json({
+      audioBase64: data.audio_base64,
+      characters: align.characters ?? [],
+      startTimes: align.character_start_times_seconds,
+    });
+  } catch (err) {
+    console.warn(`[tts] elevenlabs timestamps fail ${Date.now() - started}ms · ${err instanceof Error ? err.name : "error"}`);
+    return null;
+  }
+}
+
+async function elevenLabsTts(text: string, lang: string): Promise<Response | null> {
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
+  const voiceId = elevenVoice(lang);
+  const body = await elevenLabsBody(text, lang);
+  if (!key || !voiceId || !body) return null;
+  const modelId = String(body.model_id);
+  const started = Date.now();
+
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`;
 
   try {
     const res = await fetch(url, {
@@ -173,7 +233,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Server TTS not configured" }, { status: 501 });
   }
 
-  let body: { text?: string; lang?: string };
+  let body: { text?: string; lang?: string; timestamps?: boolean };
   try {
     body = await request.json();
   } catch {
@@ -188,6 +248,10 @@ export async function POST(request: Request) {
 
   // ElevenLabs first (works for EN + AR); Azure only if ElevenLabs is unset.
   if (hasEleven) {
+    if (body.timestamps) {
+      const aligned = await elevenLabsAligned(text, lang);
+      if (aligned) return aligned;
+    }
     const res = await elevenLabsTts(text, lang);
     if (res) return res;
   }

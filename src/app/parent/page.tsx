@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { applyAgeChrome } from "@/components/AgeSkin";
 import { AppShell } from "@/components/AppShell";
 import { ParentLock } from "@/components/ParentLock";
@@ -46,6 +46,7 @@ import {
 } from "@/lib/curriculum";
 import type { Lang, MessageKey } from "@/lib/i18n";
 import { skillTitle } from "@/lib/skills";
+import { loadUsage, subscribeUsage } from "@/lib/usage";
 import type {
   AgeMode,
   ChildProfile,
@@ -179,6 +180,7 @@ export default function ParentPage() {
 function ParentHome() {
   const tr = useT();
   const lang = useLang();
+  const usage = useSyncExternalStore(subscribeUsage, loadUsage, () => ({ opened: 0, finished: 0 }));
   const [children, setChildren] = useState(() => listChildren());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -368,6 +370,9 @@ function ParentHome() {
                   {tr("parent.dashboardTitle")}
                 </h1>
                 <p className="mt-1 text-sm text-[var(--world-ink-soft)]">{tr("parent.dashboardIntro")}</p>
+                <p className="mt-3 text-sm font-semibold text-[var(--world-ink)]">
+                  {tr("parent.usage", { opened: usage.opened, finished: usage.finished })}
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -715,7 +720,7 @@ function ParentHome() {
                       </div>
                       {avatarPickerOpen ? (
                         <div
-                          className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                          className="flex flex-wrap gap-3"
                           role="group"
                           aria-label={tr("parent.avatarPick")}
                         >
@@ -724,7 +729,7 @@ function ParentHome() {
                               key={item.src}
                               type="button"
                               onClick={() => patchSelected({ avatarUrl: item.src })}
-                              className={`shrink-0 snap-start rounded-full p-0.5 ring-2 transition ${
+                              className={`rounded-full p-0.5 ring-2 transition ${
                                 selected.avatarUrl === item.src
                                   ? "ring-[var(--world-accent)]"
                                   : "ring-transparent hover:ring-stroke"

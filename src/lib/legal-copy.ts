@@ -18,7 +18,7 @@ const TERMS_EN: LegalDoc = {
     {
       heading: "1. Who we are",
       paragraphs: [
-        "Wondrix is a learning companion for children and parents. It offers School practice, Wonder (curiosity chat), and a Parent Dashboard. Wondrix was built for the Dubai Create AI Agents Championship with Dubai Chamber of Digital Economy.",
+        "Wondrix is a learning companion for children and parents. It offers School practice, Wonder (curiosity chat), and a Parent Dashboard. Wondrix is a participant in the Create AI Agents Championship.",
         "These terms apply to the Wondrix web app and related pages (including the marketing site, Terms, and Privacy).",
       ],
     },
@@ -150,7 +150,7 @@ const PRIVACY_EN: LegalDoc = {
     {
       heading: "8. Your choices",
       paragraphs: [
-        "In Parent Dashboard you can edit or remove child details you added, change language and theme, and review safety information. You can stop using voice or mic features anytime.",
+        "In Parent Dashboard you can edit or remove child details you added, change the theme, and review safety information. You can stop using voice or mic features anytime.",
         "You may request deletion of server-side data associated with a future cloud account by contacting us once that account system exists. For the current on-device demo, clearing local site data removes the household copy on that browser.",
       ],
     },
@@ -184,7 +184,7 @@ const TERMS_AR: LegalDoc = {
     {
       heading: "1. من نحن",
       paragraphs: [
-        "ووندريكس رفيق تعلّم للأطفال وأولياء الأمور. يقدّم تمارين المدرسة، واستكشاف (محادثة الفضول)، ولوحة ولي الأمر. بُني ووندريكس لبطولة دبي لإنشاء وكلاء الذكاء الاصطناعي مع غرفة دبي للاقتصاد الرقمي.",
+        "ووندريكس رفيق تعلّم للأطفال وأولياء الأمور. يقدّم تمارين المدرسة، واستكشاف (محادثة الفضول)، ولوحة ولي الأمر. ووندريكس مشارك في بطولة إنشاء وكلاء الذكاء الاصطناعي.",
         "تنطبق هذه الشروط على تطبيق ووندريكس على الويب والصفحات المرتبطة (بما فيها الموقع وشروط الاستخدام والخصوصية).",
       ],
     },
@@ -316,7 +316,7 @@ const PRIVACY_AR: LegalDoc = {
     {
       heading: "8. خياراتك",
       paragraphs: [
-        "في لوحة ولي الأمر يمكنك تعديل أو حذف تفاصيل الطفل التي أضفتها، وتغيير اللغة والمظهر، ومراجعة معلومات الأمان. يمكنك إيقاف الصوت أو الميكروفون في أي وقت.",
+        "في لوحة ولي الأمر يمكنك تعديل أو حذف تفاصيل الطفل التي أضفتها، وتغيير المظهر، ومراجعة معلومات الأمان. يمكنك إيقاف الصوت أو الميكروفون في أي وقت.",
         "يمكنك طلب حذف بيانات من الخادم مرتبطة بحساب سحابي مستقبلي بالتواصل معنا عند وجود ذلك النظام. في العرض الحالي على الجهاز، مسح بيانات الموقع يزيل نسخة الأسرة على ذلك المتصفح.",
       ],
     },

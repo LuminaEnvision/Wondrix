@@ -27,6 +27,7 @@ import {
   saveExtraTopic,
 } from "@/lib/demo-store";
 import { langInfo } from "@/lib/i18n";
+import { markSessionFinished, markSessionOpened, usageToken } from "@/lib/usage";
 import { nextExtraVisit, startersForVisit } from "@/lib/starters";
 import { interestById, interestsForAgeMode, type Interest } from "@/lib/interests";
 import { topicSeedFor } from "@/lib/topic-seeds";
@@ -202,6 +203,8 @@ function ExtraInner() {
   const [listening, setListening] = useState(false);
   const [voiceHint, setVoiceHint] = useState("");
   const listenRef = useRef<DictationHandle | null>(null);
+  const usageVisit = useRef("");
+  if (!usageVisit.current) usageVisit.current = usageToken("wonder");
   const [dictText, setDictText] = useState("");
   const [levels, setLevels] = useState<number[]>(() => Array(18).fill(0));
   const [seconds, setSeconds] = useState(0);
@@ -369,6 +372,7 @@ function ExtraInner() {
     stickToBottom.current = true;
 
     const history = messagesRef.current;
+    markSessionOpened(usageVisit.current);
     if (!activeChatId) {
       const id = newChatId();
       setActiveChatIdState(id);
@@ -444,6 +448,7 @@ function ExtraInner() {
       intent: replyIntent,
     };
     setMessages((m) => [...m, agentMsg]);
+    markSessionFinished(usageVisit.current);
     if (agentMsg.visual) setAutoVisualId(agentMsg.id);
     if (redirected) recordSafetyRedirect();
     else saveExtraTopic(topicLabel);

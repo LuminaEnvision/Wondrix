@@ -256,6 +256,28 @@ describe("POST /api/tts", () => {
     expect(String(init.body)).toContain('"language_code":"en"');
   });
 
+  it("asks ElevenLabs for character times when Reading requests them", async () => {
+    vi.stubEnv("ELEVENLABS_API_KEY", "el-key");
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        audio_base64: "aGk=",
+        alignment: {
+          characters: ["h", "i"],
+          character_start_times_seconds: [0, 0.2],
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await tts(req({ text: "hi", lang: "en", timestamps: true }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("application/json");
+    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    expect(url).toContain("/with-timestamps");
+    const body = await res.json();
+    expect(body.characters).toEqual(["h", "i"]);
+    expect(body.startTimes).toEqual([0, 0.2]);
+  });
+
   it("forces Arabic language_code for Arabic lang or Arabic script", async () => {
     vi.stubEnv("ELEVENLABS_API_KEY", "el-key");
     const fetchMock = vi.fn(async () => new Response(new Uint8Array([9, 9]), { status: 200 }));

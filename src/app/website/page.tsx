@@ -45,7 +45,7 @@ export default function WebsitePage() {
               {tr("website.title")}
             </span>
           </div>
-          <HeaderTools showLanguage={false} />
+          <HeaderTools />
         </header>
 
         <div className="relative z-10 mx-auto flex min-h-[calc(100svh-4.5rem)] w-full max-w-5xl flex-col justify-end px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-8 sm:min-h-[calc(100dvh-5.5rem)] sm:px-8 sm:pb-20 sm:pt-10">
@@ -174,7 +174,7 @@ export default function WebsitePage() {
               </p>
             </div>
 
-            <ol className="mt-10 flex flex-col gap-4 sm:mt-12 sm:flex-row sm:items-end sm:gap-4 lg:gap-5">
+            <ol className="mt-10 flex flex-col gap-4 sm:mt-20 sm:flex-row sm:items-end sm:gap-4 sm:pt-8 lg:gap-5">
               {(
                 [
                   {
@@ -187,13 +187,13 @@ export default function WebsitePage() {
                     title: "website.roadmap2Title",
                     body: "website.roadmap2Body",
                     tone: "bg-[#e8913a] text-[#14353a]",
-                    lift: "sm:mb-8",
+                    lift: "sm:mb-16",
                   },
                   {
                     title: "website.roadmap3Title",
                     body: "website.roadmap3Body",
                     tone: "bg-[#1d2a28] text-[#fff8ee]",
-                    lift: "sm:mb-16",
+                    lift: "sm:mb-44",
                   },
                 ] as const
               ).map((step, i) => (
@@ -227,7 +227,13 @@ export default function WebsitePage() {
       <footer className="border-t border-white/10 bg-[#062826] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 px-4 py-8 sm:gap-6 sm:px-8 sm:py-10">
           <div className="flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-4">
-            <div className="flex h-14 w-full items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-sm sm:h-[4.25rem] sm:w-[15rem]">
+            <a
+              href="https://www.dubaichamberdigital.com/en/create-ai-agents"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={tr("website.championship")}
+              className="flex h-14 w-full items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-sm transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8913a] sm:h-[4.25rem] sm:w-[15rem]"
+            >
               <Image
                 src="/partners/dubai-create.png"
                 alt={tr("website.championship")}
@@ -236,8 +242,14 @@ export default function WebsitePage() {
                 className="h-[118%] w-auto max-w-none object-cover"
                 priority
               />
-            </div>
-            <div className="flex h-14 w-full items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm sm:h-[4.25rem] sm:w-[15rem]">
+            </a>
+            <a
+              href="https://www.dubaichamberdigital.com/en"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={tr("website.organizer")}
+              className="flex h-14 w-full items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8913a] sm:h-[4.25rem] sm:w-[15rem]"
+            >
               <Image
                 src="/partners/dubai-chamber.svg"
                 alt={tr("website.organizer")}
@@ -245,7 +257,7 @@ export default function WebsitePage() {
                 height={85}
                 className="h-full w-full object-contain object-center"
               />
-            </div>
+            </a>
           </div>
           <div className="max-w-xl space-y-1 px-1 text-center text-xs text-[#8eb0a8] sm:text-sm">
             <p>{tr("website.powered")}</p>
