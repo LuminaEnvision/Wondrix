@@ -10,8 +10,8 @@ import { useT } from "@/lib/use-client-state";
 const AGE_CARDS: {
   mode: AgeMode;
   art: string;
-  titleKey: "parent.ageModeLittle" | "parent.ageModeExplorer" | "parent.ageModeTeen";
-  blurbKey: "agePick.littleBlurb" | "agePick.explorerBlurb" | "agePick.teenBlurb";
+  titleKey: "parent.ageModeLittle" | "parent.ageModeExplorer";
+  blurbKey: "agePick.littleBlurb" | "agePick.explorerBlurb";
   cardClass: string;
 }[] = [
   {
@@ -27,13 +27,6 @@ const AGE_CARDS: {
     titleKey: "parent.ageModeExplorer",
     blurbKey: "agePick.explorerBlurb",
     cardClass: "wx-age-pick-explorer",
-  },
-  {
-    mode: "teen",
-    art: "/art/bg-studio.jpg",
-    titleKey: "parent.ageModeTeen",
-    blurbKey: "agePick.teenBlurb",
-    cardClass: "wx-age-pick-teen",
   },
 ];
 
@@ -86,7 +79,7 @@ export function AgePickModal({
             </h2>
             <p className="mt-1 text-center text-sm text-[var(--world-ink-soft)]">{tr("agePick.body")}</p>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {AGE_CARDS.map((card) => (
                 <button
                   key={card.mode}

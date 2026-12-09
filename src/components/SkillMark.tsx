@@ -17,7 +17,7 @@ const MARKS: Record<SkillId, React.ReactNode> = {
       <rect width="32" height="32" rx="8" fill="#E8913A" />
       <circle cx="16" cy="16" r="8" fill="#FFF8EE" />
       <path d="M16 8a8 8 0 0 1 0 16V8Z" fill="#F4E6C8" />
-      <path d="M16 16h8a8 8 0 0 1-8 8V16Z" fill="#E8913A" />
+      <path d="M16 16h8a8 8 0 0 1-8 8V16Z" fill="#B85C38" />
       <path d="M16 8v16M16 16h8" stroke="#14353A" strokeWidth="1.2" />
     </>
   ),

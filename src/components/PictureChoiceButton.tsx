@@ -6,8 +6,6 @@ import { choiceArt } from "@/lib/choice-art";
 import { useLang, useT } from "@/lib/use-client-state";
 import { speak, unlockAudio } from "@/lib/voice";
 
-const TILE_COLORS = ["#1A6B8A", "#0f6b63", "#b85c38", "#e8913a", "#5A6B6E"] as const;
-
 /**
  * Picture-first answer: branded SVG icon, optional short label,
  * and a Listen control that speaks without selecting.
@@ -36,7 +34,6 @@ export function PictureChoiceButton({
   const tr = useT();
   const lang = useLang();
   const art = choiceArt(label, index);
-  const color = TILE_COLORS[index % TILE_COLORS.length]!;
 
   async function play(e: MouseEvent) {
     e.stopPropagation();
@@ -63,14 +60,13 @@ export function PictureChoiceButton({
         className="wx-tap flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-start disabled:opacity-60"
       >
         <span
-          className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl text-[var(--world-ink)]"
-          style={{ background: color }}
+          className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#FFF8EE] text-[#14353A] ring-1 ring-[#14353A]/15"
           aria-hidden
         >
           <ChoiceIcon
             name={art.icon}
             caption={art.caption}
-            className="size-12 text-white"
+            className="size-12"
           />
         </span>
         <span className="line-clamp-2 text-lg font-bold uppercase tracking-wide text-[var(--world-ink)]">
